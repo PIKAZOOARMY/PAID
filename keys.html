@@ -787,6 +787,7 @@
                             <th>STATUS</th>
                             <th>USER NAME</th>
                             <th>USER UID</th>
+                            <th>MOD DEVICE</th>
                             <th>LAST ACTION</th>
                             <th>ACTIONS</th>
                         </tr>
@@ -1912,6 +1913,29 @@ window.handleFileImportOld = async (input) => {
             });
         };
 
+        window.resetModHwid = async (keyId) => {
+            const data = getKeyData(keyId);
+            if (!data.modHwid) {
+                return showToast("Is key par koi Mod Device locked nahi hai", "info");
+            }
+            confirmAction(`Reset Mod Menu Device Lock for ${keyId}? Ab user naye phone par Mod Menu login kar sakega.`, async () => {
+                try {
+                    await updateDoc(doc(db, "keys", keyId), {
+                        modHwid: null,
+                        modDeviceModel: null,
+                        modDeviceBrand: null,
+                        modActivatedAt: null,
+                        modLastUsedAt: null,
+                        updatedAt: serverTimestamp()
+                    });
+                    await logAudit(keyId, 'RESET_MOD_HWID', data.status || null, data.status || null);
+                    showToast("Mod Menu Device Lock reset ho gaya!", "success");
+                } catch (e) {
+                    showToast(e.message, "danger");
+                }
+            });
+        };
+
         window.deleteKey = async (keyId) => {
             confirmAction(`PERMANENTLY DELETE ${keyId} from Firebase? (Is key ko dubara kabhi generate nahi kiya ja sakega)`, async () => {
                 try {
@@ -2208,6 +2232,7 @@ window.handleFileImportOld = async (input) => {
                         <td><span class="badge badge-blocked">BLOCKED (24H)</span></td>
                         <td style="font-weight: 700;">${escapeHtml(b.name || '---')}</td>
                         <td style="color: var(--danger); font-family: monospace; font-weight: 800; font-size: 0.82rem;">${escapeHtml(bCode)}</td>
+                        <td style="color: var(--text-muted); font-size: 0.75rem;">---</td>
                         <td style="font-size: 0.75rem; color: var(--danger); font-weight: 700;">${formatRemainingBan(b.expiresAt)}</td>
                         <td>
                             <div class="action-group">
@@ -2223,7 +2248,10 @@ window.handleFileImportOld = async (input) => {
             const filtered = allKeys.filter(k => {
                 const matchesSearch = k.key.toLowerCase().includes(search)
                     || (k.userUid && k.userUid.toLowerCase().includes(search))
-                    || (k.userName && k.userName.toLowerCase().includes(search));
+                    || (k.userName && k.userName.toLowerCase().includes(search))
+                    || (k.modHwid && k.modHwid.toLowerCase().includes(search))
+                    || (k.modDeviceModel && k.modDeviceModel.toLowerCase().includes(search))
+                    || (k.modDeviceBrand && k.modDeviceBrand.toLowerCase().includes(search));
                 const matchesStatus = statusFilter === 'ALL' || k.status === statusFilter;
                 return matchesSearch && matchesStatus && k.status !== 'DELETED';
             });
@@ -2231,13 +2259,24 @@ window.handleFileImportOld = async (input) => {
             filtered.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
 
             filtered.forEach(k => {
+                const fmtTs = (ts) => ts && ts.seconds ? new Date(ts.seconds * 1000).toLocaleString() : 'N/A';
+                const modInfoHtml = k.modHwid
+                    ? `<div style="font-size:0.76rem; line-height:1.35;">
+                         <div style="font-weight:800; color:#0E7490;">${escapeHtml(((k.modDeviceBrand || '') + ' ' + (k.modDeviceModel || '')).trim() || 'Unknown Device')}</div>
+                         <div style="font-family:monospace; color:var(--text-muted); cursor:pointer;" onclick="copyKey('${escapeHtml(k.modHwid)}')" title="Click to copy full Device ID">${escapeHtml(k.modHwid.slice(0, 13))}...</div>
+                         <div style="font-size:0.68rem; color:var(--text-muted);">1st: ${escapeHtml(fmtTs(k.modActivatedAt))}</div>
+                         <div style="font-size:0.68rem; color:var(--text-muted);">Last: ${escapeHtml(fmtTs(k.modLastUsedAt))}</div>
+                       </div>`
+                    : '<span style="color:var(--text-muted); font-size:0.78rem;">---</span>';
+
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td style="font-family: monospace; font-weight: 600;">${escapeHtml(k.key)}</td>
                     <td><span class="badge badge-${escapeHtml(k.status.toLowerCase())}">${escapeHtml(k.status)}</span></td>
                     <td style="font-weight: 700;">${k.userName ? escapeHtml(k.userName) : '---'}</td>
                     <td style="color: var(--text-muted)">${k.userUid ? escapeHtml(k.userUid) : '---'}</td>
-                    <td style="font-size: 0.75rem; color: var(--text-muted)">${k.updatedAt ? new Date(k.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A'}</td>
+                    <td>${modInfoHtml}</td>
+                    <td style="font-size: 0.72rem; color: var(--text-muted)">${escapeHtml(fmtTs(k.updatedAt))}</td>
                     <td>
                         <div class="action-group">
                             <button class="btn-icon" onclick="copyKey('${k.key}')" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
@@ -2245,7 +2284,8 @@ window.handleFileImportOld = async (input) => {
                                 ? `<button class="btn-icon" onclick="unblockKey('${escapeHtml(k.id)}')" title="Unblock" style="color: #16A34A; border-color: rgba(34, 197, 94, 0.45); background: rgba(212, 245, 207, 0.7);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button>`
                                 : `<button class="btn-icon" onclick="blockKey('${escapeHtml(k.id)}')" title="Block"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></button>`
                             }
-                            <button class="btn-icon" onclick="revokeKey('${k.id}')" title="Revoke"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 8 12 17 21 8"></polyline></svg></button>
+                            <button class="btn-icon" onclick="revokeKey('${k.id}')" title="Revoke Store"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 8 12 17 21 8"></polyline></svg></button>
+                            ${k.modHwid ? `<button class="btn-icon" onclick="resetModHwid('${escapeHtml(k.id)}')" title="Reset Mod HWID" style="color: #0E7490; border-color: rgba(34, 184, 207, 0.5); background: rgba(201, 246, 249, 0.75);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg></button>` : ''}
                             <button class="btn-icon danger" onclick="deleteKey('${k.id}')" title="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                             ${k.status === 'UNUSED' ? `<button class="btn-icon" onclick="generateSpecificKey('${escapeHtml(k.id)}')" title="Generate This Key" style="color: var(--pink-darker); border-color: rgba(244, 114, 182, 0.5); background: rgba(255, 214, 232, 0.45);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3-3 3z"/></svg></button>` : ''}
                         </div>
