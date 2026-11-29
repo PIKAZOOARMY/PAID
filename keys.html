@@ -1920,6 +1920,7 @@ window.handleFileImportOld = async (input) => {
             }
             confirmAction(`Reset Mod Menu Device Lock for ${keyId}? Ab user naye phone par Mod Menu login kar sakega.`, async () => {
                 try {
+                    const oldHwid = data.modHwid;
                     await updateDoc(doc(db, "keys", keyId), {
                         modHwid: null,
                         modDeviceModel: null,
@@ -1928,6 +1929,9 @@ window.handleFileImportOld = async (input) => {
                         modLastUsedAt: null,
                         updatedAt: serverTimestamp()
                     });
+                    if (oldHwid) {
+                        try { await deleteDoc(doc(db, "modDevices", oldHwid)); } catch (_) {}
+                    }
                     await logAudit(keyId, 'RESET_MOD_HWID', data.status || null, data.status || null);
                     showToast("Mod Menu Device Lock reset ho gaya!", "success");
                 } catch (e) {
@@ -1939,13 +1943,18 @@ window.handleFileImportOld = async (input) => {
         window.deleteKey = async (keyId) => {
             confirmAction(`PERMANENTLY DELETE ${keyId} from Firebase? (Is key ko dubara kabhi generate nahi kiya ja sakega)`, async () => {
                 try {
-                    const prev = getKeyData(keyId).status || null;
+                    const keyData = getKeyData(keyId);
+                    const prev = keyData.status || null;
+                    const oldHwid = keyData.modHwid || null;
                     await setDoc(doc(db, "usedKeyHistory", keyId), {
                         key: keyId,
                         deletedAt: serverTimestamp()
                     }, { merge: true });
                     await logAudit(keyId, 'DELETE_PERMANENT', prev, null);
                     await deleteDoc(doc(db, "keys", keyId));
+                    if (oldHwid) {
+                        try { await deleteDoc(doc(db, "modDevices", oldHwid)); } catch (_) {}
+                    }
                     showToast("Key permanently deleted from Firebase", "danger");
                 } catch (e) {
                     showToast(e.message, "danger");
