@@ -623,18 +623,18 @@
 
             .search-input { min-width: 0; width: 100%; }
 
-            /* Table becomes a horizontally-scrolling strip with a visible edge cue */
+            /* Clean Mobile Table (no horizontal scroll needed) */
             .table-container {
-                border-radius: 20px;
-                -webkit-overflow-scrolling: touch;
+                border-radius: 22px;
+                overflow-x: hidden;
             }
-            table { min-width: 640px; }
-            th, td { padding: 0.75rem; font-size: 0.8rem; }
+            table { min-width: 0; width: 100%; }
+            th, td { padding: 0.8rem 0.65rem; font-size: 0.78rem; }
 
             .side-menu { width: 85%; padding: 1.5rem; padding-top: calc(1.5rem + env(safe-area-inset-top, 0px)); }
             .side-menu.open { right: 0; }
 
-            .modal { width: 92%; padding: 1.5rem; }
+            .modal { width: 94%; padding: 1.35rem; }
             .import-zone { padding: 2rem 1rem; }
 
             .dropdown-sheet { width: 100%; left: 0; transform: none; bottom: -100%; border-radius: 26px 26px 0 0; }
@@ -647,6 +647,173 @@
                 text-align: center;
                 padding: 0.85rem 1rem;
             }
+        }
+
+        /* Key Row + 2-Column Management Popup */
+        #modal-overlay { z-index: 2500; }
+        #key-manage-overlay { z-index: 2100; }
+        .key-row-tap {
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease;
+        }
+        .key-row-tap:hover { background: rgba(255, 255, 255, 0.55); }
+        .key-row-tap:active { background: rgba(244, 114, 182, 0.14); }
+        .row-manage-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, rgba(244, 114, 182, 0.18), rgba(251, 146, 60, 0.18));
+            color: var(--pink-darker);
+            border: 1px solid rgba(244, 114, 182, 0.35);
+            white-space: nowrap;
+        }
+        .km-modal {
+            width: 95%;
+            max-width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.25rem;
+        }
+        .km-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            margin-bottom: 0.95rem;
+        }
+        .km-key-title {
+            font-family: monospace;
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            word-break: break-all;
+        }
+        .km-header-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .km-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--text-main);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .km-pill-btn:active { transform: scale(0.95); }
+        .km-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .km-col {
+            border-radius: 20px;
+            padding: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+        .km-col.store {
+            background: linear-gradient(155deg, rgba(255, 214, 232, 0.45), rgba(255, 226, 186, 0.4));
+        }
+        .km-col.mod {
+            background: linear-gradient(155deg, rgba(201, 246, 249, 0.55), rgba(212, 245, 207, 0.4));
+        }
+        .km-col-head {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+        }
+        .km-col-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+        .km-col-sub {
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .km-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.72rem;
+            line-height: 1.3;
+        }
+        .km-info-row {
+            background: rgba(255, 255, 255, 0.62);
+            border-radius: 10px;
+            padding: 6px 8px;
+            word-break: break-word;
+        }
+        .km-info-label {
+            display: block;
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+        .km-info-val {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .km-col-actions {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-top: 4px;
+        }
+        .km-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.88);
+            color: var(--text-main);
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+        .km-btn:active { transform: scale(0.96); }
+        .km-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .km-btn.warn { background: rgba(251, 146, 60, 0.25); color: #9A3412; border-color: rgba(251, 146, 60, 0.45); }
+        .km-btn.good { background: rgba(34, 197, 94, 0.2); color: #166534; border-color: rgba(34, 197, 94, 0.4); }
+        .km-btn.cyan { background: rgba(34, 184, 207, 0.22); color: #0E7490; border-color: rgba(34, 184, 207, 0.45); }
+        .km-btn.danger { background: rgba(219, 39, 119, 0.18); color: #9D174D; border-color: rgba(219, 39, 119, 0.4); }
+        .km-btn.primary { background: linear-gradient(45deg, var(--pink-deep), var(--orange-deep)); color: #fff; border: none; }
+        .km-global-actions {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
 
             /* iOS style floating side menu */
@@ -783,13 +950,9 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>KEY</th>
+                            <th>KEY &amp; DETAILS</th>
                             <th>STATUS</th>
-                            <th>USER NAME</th>
-                            <th>USER UID</th>
-                            <th>MOD DEVICE</th>
-                            <th>LAST ACTION</th>
-                            <th>ACTIONS</th>
+                            <th style="text-align:right;">MANAGE</th>
                         </tr>
                     </thead>
                     <tbody id="keys-table-body">
@@ -889,6 +1052,11 @@
             </div>
         </section>
 
+    </div>
+
+    <!-- 2-Column Key Management Modal -->
+    <div class="overlay" id="key-manage-overlay" onclick="if(event.target===this) closeKeyManageModal()">
+        <div class="modal glass km-modal" id="key-manage-content"></div>
     </div>
 
     <div class="overlay" id="modal-overlay">
@@ -1134,6 +1302,13 @@
                 updateStats();
                 applyFilters();
                 renderTrash();
+                if (activeManageKeyId) {
+                    if (allKeys.some(k => k.id === activeManageKeyId && k.status !== 'DELETED')) {
+                        renderKeyManageModal(activeManageKeyId);
+                    } else {
+                        closeKeyManageModal();
+                    }
+                }
             }, (err) => {
                 console.error(err);
                 updateConnStatus(false);
@@ -1841,7 +2016,7 @@ window.handleFileImportOld = async (input) => {
             if (getKeyData(keyId).status === 'BLOCKED') {
                 return showToast("Ye key pehle se blocked hai", "info");
             }
-            confirmAction(`Block key ${keyId}?`, async () => {
+            confirmAction(`Block WHOLE key ${keyId}? Store aur Mod Menu dono band ho jayenge.`, async () => {
                 try {
                     const prev = getKeyData(keyId).status || null;
                     await updateDoc(doc(db, "keys", keyId), {
@@ -1852,7 +2027,67 @@ window.handleFileImportOld = async (input) => {
                         updatedAt: serverTimestamp()
                     });
                     await logAudit(keyId, 'BLOCK', prev, 'BLOCKED');
-                    showToast("Key blocked successfully");
+                    showToast("Whole key blocked!");
+                } catch (e) {
+                    showToast(e.message, "danger");
+                }
+            });
+        };
+
+        window.blockStore = async (keyId) => {
+            confirmAction(`Block ONLY Premium Store (index.html) for ${keyId}? Mod Menu chalta rahega.`, async () => {
+                try {
+                    await updateDoc(doc(db, "keys", keyId), {
+                        storeBlocked: true,
+                        updatedAt: serverTimestamp()
+                    });
+                    await logAudit(keyId, 'BLOCK_STORE', getKeyData(keyId).status || null, 'STORE_BLOCKED');
+                    showToast("Store blocked for this key!", "danger");
+                } catch (e) {
+                    showToast(e.message, "danger");
+                }
+            });
+        };
+
+        window.unblockStore = async (keyId) => {
+            confirmAction(`Unblock Premium Store (index.html) for ${keyId}?`, async () => {
+                try {
+                    await updateDoc(doc(db, "keys", keyId), {
+                        storeBlocked: false,
+                        updatedAt: serverTimestamp()
+                    });
+                    await logAudit(keyId, 'UNBLOCK_STORE', 'STORE_BLOCKED', getKeyData(keyId).status || null);
+                    showToast("Store unblocked!", "success");
+                } catch (e) {
+                    showToast(e.message, "danger");
+                }
+            });
+        };
+
+        window.blockMod = async (keyId) => {
+            confirmAction(`Block ONLY Mod Menu (UserLogin.hpp) for ${keyId}? Store chalta rahega.`, async () => {
+                try {
+                    await updateDoc(doc(db, "keys", keyId), {
+                        modBlocked: true,
+                        updatedAt: serverTimestamp()
+                    });
+                    await logAudit(keyId, 'BLOCK_MOD', getKeyData(keyId).status || null, 'MOD_BLOCKED');
+                    showToast("Mod Menu blocked for this key!", "danger");
+                } catch (e) {
+                    showToast(e.message, "danger");
+                }
+            });
+        };
+
+        window.unblockMod = async (keyId) => {
+            confirmAction(`Unblock Mod Menu (UserLogin.hpp) for ${keyId}?`, async () => {
+                try {
+                    await updateDoc(doc(db, "keys", keyId), {
+                        modBlocked: false,
+                        updatedAt: serverTimestamp()
+                    });
+                    await logAudit(keyId, 'UNBLOCK_MOD', 'MOD_BLOCKED', getKeyData(keyId).status || null);
+                    showToast("Mod Menu unblocked!", "success");
                 } catch (e) {
                     showToast(e.message, "danger");
                 }
@@ -2237,15 +2472,15 @@ window.handleFileImportOld = async (input) => {
                     const bCode = getBanCode(b.deviceId);
                     const row = document.createElement('tr');
                     row.innerHTML = `
-                        <td style="font-family: monospace; font-weight: 700;">${escapeHtml(b.lastTriedKey || bCode)}</td>
-                        <td><span class="badge badge-blocked">BLOCKED (24H)</span></td>
-                        <td style="font-weight: 700;">${escapeHtml(b.name || '---')}</td>
-                        <td style="color: var(--danger); font-family: monospace; font-weight: 800; font-size: 0.82rem;">${escapeHtml(bCode)}</td>
-                        <td style="color: var(--text-muted); font-size: 0.75rem;">---</td>
-                        <td style="font-size: 0.75rem; color: var(--danger); font-weight: 700;">${formatRemainingBan(b.expiresAt)}</td>
                         <td>
-                            <div class="action-group">
-                                <button class="btn-icon" onclick="unblockBan('${escapeHtml(b.id)}')" title="Unblock Instant" style="color: #16A34A; border-color: rgba(34, 197, 94, 0.45); background: rgba(212, 245, 207, 0.7);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button>
+                            <div style="font-family:monospace; font-weight:800;">${escapeHtml(b.lastTriedKey || bCode)}</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(b.name || '---')} · <span style="color:var(--danger);">${escapeHtml(bCode)}</span></div>
+                            <div style="font-size:0.68rem; color:var(--danger);">${formatRemainingBan(b.expiresAt)}</div>
+                        </td>
+                        <td><span class="badge badge-blocked">24H BAN</span></td>
+                        <td style="text-align:right;">
+                            <div class="action-group" style="justify-content:flex-end;">
+                                <button class="btn-icon" onclick="unblockBan('${escapeHtml(b.id)}')" title="Unblock Instant" style="color: #16A34A; border-color: rgba(34, 197, 94, 0.45); background: rgba(212, 245, 207, 0.7);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button>
                                 <button class="btn-icon danger" onclick="deleteBan('${escapeHtml(b.id)}')" title="Delete Ban"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                             </div>
                         </td>
@@ -2261,48 +2496,196 @@ window.handleFileImportOld = async (input) => {
                     || (k.modHwid && k.modHwid.toLowerCase().includes(search))
                     || (k.modDeviceModel && k.modDeviceModel.toLowerCase().includes(search))
                     || (k.modDeviceBrand && k.modDeviceBrand.toLowerCase().includes(search));
-                const matchesStatus = statusFilter === 'ALL' || k.status === statusFilter;
+                const matchesStatus = statusFilter === 'ALL'
+                    || k.status === statusFilter
+                    || (statusFilter === 'BLOCKED' && (k.storeBlocked || k.modBlocked));
                 return matchesSearch && matchesStatus && k.status !== 'DELETED';
             });
 
             filtered.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
 
             filtered.forEach(k => {
-                const fmtTs = (ts) => ts && ts.seconds ? new Date(ts.seconds * 1000).toLocaleString() : 'N/A';
-                const modInfoHtml = k.modHwid
-                    ? `<div style="font-size:0.76rem; line-height:1.35;">
-                         <div style="font-weight:800; color:#0E7490;">${escapeHtml(((k.modDeviceBrand || '') + ' ' + (k.modDeviceModel || '')).trim() || 'Unknown Device')}</div>
-                         <div style="font-family:monospace; color:var(--text-muted); cursor:pointer;" onclick="copyKey('${escapeHtml(k.modHwid)}')" title="Click to copy full Device ID">${escapeHtml(k.modHwid.slice(0, 13))}...</div>
-                         <div style="font-size:0.68rem; color:var(--text-muted);">1st: ${escapeHtml(fmtTs(k.modActivatedAt))}</div>
-                         <div style="font-size:0.68rem; color:var(--text-muted);">Last: ${escapeHtml(fmtTs(k.modLastUsedAt))}</div>
-                       </div>`
-                    : '<span style="color:var(--text-muted); font-size:0.78rem;">---</span>';
-
+                const modName = k.modHwid ? (((k.modDeviceBrand || '') + ' ' + (k.modDeviceModel || '')).trim() || 'Locked') : 'No Mod';
                 const row = document.createElement('tr');
+                row.className = 'key-row-tap';
+                row.onclick = () => openKeyManageModal(k.id);
                 row.innerHTML = `
-                    <td style="font-family: monospace; font-weight: 600;">${escapeHtml(k.key)}</td>
-                    <td><span class="badge badge-${escapeHtml(k.status.toLowerCase())}">${escapeHtml(k.status)}</span></td>
-                    <td style="font-weight: 700;">${k.userName ? escapeHtml(k.userName) : '---'}</td>
-                    <td style="color: var(--text-muted)">${k.userUid ? escapeHtml(k.userUid) : '---'}</td>
-                    <td>${modInfoHtml}</td>
-                    <td style="font-size: 0.72rem; color: var(--text-muted)">${escapeHtml(fmtTs(k.updatedAt))}</td>
                     <td>
-                        <div class="action-group">
-                            <button class="btn-icon" onclick="copyKey('${k.key}')" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
-                            ${k.status === 'BLOCKED'
-                                ? `<button class="btn-icon" onclick="unblockKey('${escapeHtml(k.id)}')" title="Unblock" style="color: #16A34A; border-color: rgba(34, 197, 94, 0.45); background: rgba(212, 245, 207, 0.7);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button>`
-                                : `<button class="btn-icon" onclick="blockKey('${escapeHtml(k.id)}')" title="Block"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></button>`
-                            }
-                            <button class="btn-icon" onclick="revokeKey('${k.id}')" title="Revoke Store"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 8 12 17 21 8"></polyline></svg></button>
-                            ${k.modHwid ? `<button class="btn-icon" onclick="resetModHwid('${escapeHtml(k.id)}')" title="Reset Mod HWID" style="color: #0E7490; border-color: rgba(34, 184, 207, 0.5); background: rgba(201, 246, 249, 0.75);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg></button>` : ''}
-                            <button class="btn-icon danger" onclick="deleteKey('${k.id}')" title="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
-                            ${k.status === 'UNUSED' ? `<button class="btn-icon" onclick="generateSpecificKey('${escapeHtml(k.id)}')" title="Generate This Key" style="color: var(--pink-darker); border-color: rgba(244, 114, 182, 0.5); background: rgba(255, 214, 232, 0.45);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3-3 3z"/></svg></button>` : ''}
+                        <div style="font-family:monospace; font-weight:800; font-size:0.88rem;">${escapeHtml(k.key)}</div>
+                        <div style="font-size:0.71rem; color:var(--text-muted); margin-top:3px;">
+                            Store: <b>${escapeHtml(k.userName || '---')}</b> · Mod: <b style="color:${k.modHwid ? '#0E7490' : 'var(--text-muted)'};">${escapeHtml(modName)}</b>
                         </div>
+                    </td>
+                    <td>
+                        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">
+                            <span class="badge badge-${escapeHtml(k.status.toLowerCase())}">${escapeHtml(k.status)}</span>
+                            ${k.storeBlocked ? '<span class="badge badge-blocked" style="font-size:0.6rem;">STORE BLK</span>' : ''}
+                            ${k.modBlocked ? '<span class="badge badge-blocked" style="font-size:0.6rem;">MOD BLK</span>' : ''}
+                        </div>
+                    </td>
+                    <td style="text-align:right;">
+                        <span class="row-manage-pill">Manage &rsaquo;</span>
                     </td>
                 `;
                 tbody.appendChild(row);
             });
         };
+
+        let activeManageKeyId = null;
+
+        window.openKeyManageModal = (keyId) => {
+            activeManageKeyId = keyId;
+            renderKeyManageModal(keyId);
+            document.getElementById('key-manage-overlay').style.display = 'flex';
+            addLayer('keyManage');
+        };
+
+        window.closeKeyManageModal = () => {
+            activeManageKeyId = null;
+            document.getElementById('key-manage-overlay').style.display = 'none';
+            removeLayer('keyManage');
+        };
+
+        function renderKeyManageModal(keyId) {
+            const k = getKeyData(keyId);
+            if (!k || !k.id) return closeKeyManageModal();
+            const box = document.getElementById('key-manage-content');
+            const fmtTs = (ts) => ts && ts.seconds ? new Date(ts.seconds * 1000).toLocaleString() : '---';
+
+            const safeId = escapeHtml(k.id);
+            const safeKey = escapeHtml(k.key);
+            const isFullBlocked = k.status === 'BLOCKED';
+            const isStoreBlocked = !!k.storeBlocked || isFullBlocked;
+            const isModBlocked = !!k.modBlocked || isFullBlocked;
+            const storeLabel = isFullBlocked ? 'KEY BLOCKED' : (k.storeBlocked ? 'BLOCKED' : (k.status === 'USED' ? 'ACTIVE' : k.status));
+            const modLabel = isFullBlocked ? 'KEY BLOCKED' : (k.modBlocked ? 'BLOCKED' : (k.modHwid ? 'LOCKED' : 'NOT BOUND'));
+            const devName = (((k.modDeviceBrand || '') + ' ' + (k.modDeviceModel || '')).trim()) || '---';
+
+            box.innerHTML = `
+                <div class="km-header">
+                    <div style="min-width:0;">
+                        <div class="km-key-title">${safeKey}</div>
+                        <div style="display:flex; align-items:center; gap:6px; margin-top:5px; flex-wrap:wrap;">
+                            <span class="badge badge-${escapeHtml(k.status.toLowerCase())}">${escapeHtml(k.status)}</span>
+                            <span style="font-size:0.7rem; color:var(--text-muted);">Updated: ${escapeHtml(fmtTs(k.updatedAt))}</span>
+                        </div>
+                    </div>
+                    <div class="km-header-btns">
+                        <button type="button" class="km-pill-btn" onclick="copyKey('${safeKey}')">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            Copy
+                        </button>
+                        <button type="button" class="km-pill-btn" onclick="closeKeyManageModal()">&#10005;</button>
+                    </div>
+                </div>
+
+                <div class="km-cols">
+                    <!-- COLUMN 1: PREMIUM STORE -->
+                    <div class="km-col store">
+                        <div class="km-col-head">
+                            <div class="km-col-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DB2777" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                                Premium Store
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                                <span class="km-col-sub">index.html</span>
+                                <span class="badge ${isStoreBlocked ? 'badge-blocked' : (k.status === 'USED' ? 'badge-used' : 'badge-generated')}" style="font-size:0.58rem; padding:3px 7px;">${escapeHtml(storeLabel)}</span>
+                            </div>
+                        </div>
+
+                        <div class="km-info-list">
+                            <div class="km-info-row">
+                                <span class="km-info-label">User Name</span>
+                                <span class="km-info-val">${k.userName ? escapeHtml(k.userName) : '---'}</span>
+                            </div>
+                            <div class="km-info-row" ${k.userUid ? `style="cursor:pointer;" onclick="copyKey('${escapeHtml(k.userUid)}')"` : ''}>
+                                <span class="km-info-label">User UID (Tap Copy)</span>
+                                <span class="km-info-val" style="font-family:monospace; font-size:0.66rem;">${k.userUid ? escapeHtml(k.userUid.slice(0, 14) + '...') : '---'}</span>
+                            </div>
+                            <div class="km-info-row">
+                                <span class="km-info-label">1st Login</span>
+                                <span class="km-info-val">${escapeHtml(fmtTs(k.activatedAt))}</span>
+                            </div>
+                            <div class="km-info-row">
+                                <span class="km-info-label">Last Used</span>
+                                <span class="km-info-val">${escapeHtml(fmtTs(k.lastUsedAt))}</span>
+                            </div>
+                        </div>
+
+                        <div class="km-col-actions">
+                            ${k.storeBlocked
+                                ? `<button type="button" class="km-btn good" onclick="unblockStore('${safeId}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg> Unblock Store</button>`
+                                : `<button type="button" class="km-btn warn" onclick="blockStore('${safeId}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg> Block Store</button>`
+                            }
+                            <button type="button" class="km-btn" onclick="revokeKey('${safeId}')" ${k.status !== 'USED' ? 'disabled' : ''}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+                                Revoke Store
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 2: MOD MENU -->
+                    <div class="km-col mod">
+                        <div class="km-col-head">
+                            <div class="km-col-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"></rect><path d="M6 12h4M8 10v4"></path><circle cx="15.5" cy="11" r="1"></circle><circle cx="17.5" cy="13" r="1"></circle></svg>
+                                Mod Menu
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                                <span class="km-col-sub">UserLogin.hpp</span>
+                                <span class="badge ${isModBlocked ? 'badge-blocked' : (k.modHwid ? 'badge-generated' : 'badge-unused')}" style="font-size:0.58rem; padding:3px 7px;">${escapeHtml(modLabel)}</span>
+                            </div>
+                        </div>
+
+                        <div class="km-info-list">
+                            <div class="km-info-row">
+                                <span class="km-info-label">Device Name</span>
+                                <span class="km-info-val">${escapeHtml(devName)}</span>
+                            </div>
+                            <div class="km-info-row" ${k.modHwid ? `style="cursor:pointer;" onclick="copyKey('${escapeHtml(k.modHwid)}')"` : ''}>
+                                <span class="km-info-label">Device HWID (Tap Copy)</span>
+                                <span class="km-info-val" style="font-family:monospace; font-size:0.66rem;">${k.modHwid ? escapeHtml(k.modHwid.slice(0, 14) + '...') : '---'}</span>
+                            </div>
+                            <div class="km-info-row">
+                                <span class="km-info-label">1st Used</span>
+                                <span class="km-info-val">${escapeHtml(fmtTs(k.modActivatedAt))}</span>
+                            </div>
+                            <div class="km-info-row">
+                                <span class="km-info-label">Last Used</span>
+                                <span class="km-info-val">${escapeHtml(fmtTs(k.modLastUsedAt))}</span>
+                            </div>
+                        </div>
+
+                        <div class="km-col-actions">
+                            ${k.modBlocked
+                                ? `<button type="button" class="km-btn good" onclick="unblockMod('${safeId}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg> Unblock Mod</button>`
+                                : `<button type="button" class="km-btn warn" onclick="blockMod('${safeId}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg> Block Mod</button>`
+                            }
+                            <button type="button" class="km-btn cyan" onclick="resetModHwid('${safeId}')" ${!k.modHwid ? 'disabled' : ''}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                                Reset HWID
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GLOBAL KEY ACTIONS -->
+                <div class="km-global-actions">
+                    ${k.status === 'UNUSED'
+                        ? `<button type="button" class="km-btn primary" style="grid-column:1 / -1;" onclick="generateSpecificKey('${safeId}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3-3 3z"/></svg> Generate This Key</button>`
+                        : ''
+                    }
+                    ${isFullBlocked
+                        ? `<button type="button" class="km-btn good" onclick="unblockKey('${safeId}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg> Unblock Full Key</button>`
+                        : `<button type="button" class="km-btn warn" onclick="blockKey('${safeId}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg> Block Full Key</button>`
+                    }
+                    <button type="button" class="km-btn danger" onclick="deleteKey('${safeId}')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        Delete Key
+                    </button>
+                </div>
+            `;
+        }
 
         function renderTrash() {
             const tbody = document.getElementById('trash-table-body');
@@ -2361,6 +2744,7 @@ window.handleFileImportOld = async (input) => {
         function closeLayerUI(name) {
             if (name === 'menu') document.getElementById('sideMenu').classList.remove('open');
             else if (name === 'modal') document.getElementById('modal-overlay').style.display = 'none';
+            else if (name === 'keyManage') { activeManageKeyId = null; document.getElementById('key-manage-overlay').style.display = 'none'; }
             else if (name === 'customKey') document.getElementById('custom-key-overlay').style.display = 'none';
             else if (name === 'brands') document.getElementById('brands-overlay').style.display = 'none';
             else if (name === 'dropdown') document.getElementById('status-dropdown').classList.remove('open');

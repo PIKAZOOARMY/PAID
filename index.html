@@ -4254,7 +4254,7 @@
           const data = snap.data();
           if (data.status === 'DELETED' || data.permanentlyInvalidated) {
             performAutoLogout('', { reason: 'deleted', keyId: keyId });
-          } else if (data.status === 'BLOCKED') {
+          } else if (data.status === 'BLOCKED' || data.storeBlocked === true) {
             performAutoLogout('', { reason: 'blocked', keyId: keyId });
           } else if (data.status === 'GENERATED' || data.status === 'UNUSED') {
             performAutoLogout('', { reason: 'revoked', keyId: keyId });
@@ -4277,7 +4277,7 @@
           if (keyData.status === 'DELETED' || keyData.permanentlyInvalidated) {
             return { ok: false, reason: 'deleted' };
           }
-          if (keyData.status === 'BLOCKED') {
+          if (keyData.status === 'BLOCKED' || keyData.storeBlocked === true) {
             return { ok: false, reason: 'blocked' };
           }
           if (keyData.status === 'GENERATED' || keyData.status === 'UNUSED') {
@@ -5010,7 +5010,7 @@
             window.dispatchEvent(new CustomEvent('pikazoo-kicked', { detail: { reason: 'deleted', keyId: fullKey } }));
             throw new Error('key deleted');
           }
-          if (kd.status === 'BLOCKED') {
+          if (kd.status === 'BLOCKED' || kd.storeBlocked === true) {
             window.dispatchEvent(new CustomEvent('pikazoo-kicked', { detail: { reason: 'blocked', keyId: fullKey } }));
             throw new Error('key blocked');
           }
