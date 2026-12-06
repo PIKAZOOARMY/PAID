@@ -4,7 +4,7 @@
   "short_name": "Pikazoo",
   "description": "Pikazoo Premium Store",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F7F7F9",
