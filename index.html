@@ -6249,6 +6249,11 @@
                   thumbnailUrl: srcThumbs[0] || ''
                 };
                 await window.pikazooUpdateCard(target.id, payload);
+                target.title = payload.title;
+                target.description = payload.description;
+                target.iconUrl = payload.iconUrl;
+                target.thumbnails = payload.thumbnails.slice();
+                target.thumbnailUrl = payload.thumbnailUrl;
 
                 if (shiftMode === 'move') {
                   var resetTitle = card.assetName || (card.repoPath ? String(card.repoPath).split('/').pop() : '') || 'Untitled';
@@ -6259,6 +6264,11 @@
                     thumbnails: [],
                     thumbnailUrl: ''
                   });
+                  card.title = resetTitle;
+                  card.description = '';
+                  card.iconUrl = '';
+                  card.thumbnails = [];
+                  card.thumbnailUrl = '';
                 }
 
                 showToast((shiftMode === 'move' ? 'Moved' : 'Copied') + ' details to "' + (target.title || 'card') + '"');
@@ -8310,6 +8320,26 @@
       if (delCancelBtn) delCancelBtn.addEventListener('click', closeConfirmDelete);
       if (confirmDeleteModal) confirmDeleteModal.addEventListener('click', function (e) { if (e.target === confirmDeleteModal) closeConfirmDelete(); });
 
+      function isRepoMediaUsedElsewhere(mediaUrl, excludeCardId) {
+        if (!mediaUrl || !Array.isArray(window.pikazooCards)) return false;
+        var normTarget = String(mediaUrl).trim();
+        for (var i = 0; i < window.pikazooCards.length; i++) {
+          var c = window.pikazooCards[i];
+          if (!c || c.id === excludeCardId) continue;
+          if (String(c.iconUrl || '').trim() === normTarget ||
+              String(c.thumbnailUrl || '').trim() === normTarget ||
+              String(c.downloadUrl || '').trim() === normTarget) {
+            return true;
+          }
+          if (Array.isArray(c.thumbnails)) {
+            for (var j = 0; j < c.thumbnails.length; j++) {
+              if (String(c.thumbnails[j] || '').trim() === normTarget) return true;
+            }
+          }
+        }
+        return false;
+      }
+
       if (delConfirmBtn) {
         delConfirmBtn.addEventListener('click', async function () {
           var card = deleteTargetCard;
@@ -8329,8 +8359,13 @@
             toDelThumbs.push(card.iconUrl);
           }
 
+          var filteredThumbs = toDelThumbs.filter(function (tu) {
+            return !isRepoMediaUsedElsewhere(tu, card.id);
+          });
+          var canDeleteRepoFile = !!(card.repoPath && !isRepoMediaUsedElsewhere(buildRawUrl(card.repoPath), card.id));
+
           var releaseAssetId = card.assetId ? String(card.assetId) : (String(card.id || '').indexOf('hook_') === 0 ? String(card.id).slice(5) : '');
-          var needsGhToken = !!(card.repoPath || toDelThumbs.length || (card.category === 'hook' && releaseAssetId && !card.releaseMissing));
+          var needsGhToken = !!(canDeleteRepoFile || filteredThumbs.length || (card.category === 'hook' && releaseAssetId && !card.releaseMissing));
 
           if (needsGhToken && !getGhToken()) {
             closeConfirmDelete();
@@ -8349,15 +8384,15 @@
                 if (!card.releaseMissing) throw eRel;
               }
             }
-            if (card.repoPath) {
+            if (canDeleteRepoFile) {
               try {
                 await githubDeleteContent(card.repoPath, 'Delete ' + card.repoPath);
               } catch (eRepo) {
                 if (!/404/.test(String(eRepo && eRepo.message))) throw eRepo;
               }
             }
-            for (var ti = 0; ti < toDelThumbs.length; ti++) {
-              var thumbRepoPath = 'Thumb/' + decodeURIComponent(toDelThumbs[ti].slice(thumbPrefix.length));
+            for (var ti = 0; ti < filteredThumbs.length; ti++) {
+              var thumbRepoPath = 'Thumb/' + decodeURIComponent(filteredThumbs[ti].slice(thumbPrefix.length));
               try { await githubDeleteContent(thumbRepoPath, 'Delete ' + thumbRepoPath); } catch (eT) {}
             }
             await window.pikazooDeleteCard(card.id);
