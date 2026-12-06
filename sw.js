@@ -1,7 +1,7 @@
 /* Pikazoo Premium - Service Worker
    IMPORTANT: Jab bhi index.html ya koi file update karo, neeche VERSION ka number badal do.
    Phir sab members ko "Update available" notification aa jayegi aur app khud refresh hogi. */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 
 const SHELL_CACHE = 'pz-shell-' + VERSION;
 const IMG_CACHE = 'pz-img-v2';      // images har update ke baad bhi save rehti hain
@@ -17,7 +17,11 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keep = [SHELL_CACHE, IMG_CACHE, LIB_CACHE, 'pz-media-v1'];
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => keep.indexOf(k) === -1).map((k) => caches.delete(k)));
+    await Promise.all(
+      keys
+        .filter((k) => k.indexOf('pz-keys-') !== 0 && keep.indexOf(k) === -1)
+        .map((k) => caches.delete(k))
+    );
     await self.clients.claim();
   })());
 });

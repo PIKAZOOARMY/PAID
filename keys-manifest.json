@@ -1,0 +1,18 @@
+{
+  "id": "./keys.html",
+  "name": "Pikazoo Key Manager",
+  "short_name": "Key Manager",
+  "description": "Pikazoo Premium Admin Key Manager",
+  "start_url": "./keys.html",
+  "scope": "./keys.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F5FB",
+  "theme_color": "#F4F5FB",
+  "lang": "en",
+  "icons": [
+    { "src": "icons/key-icon1.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/key-icon2.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/key-icon2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

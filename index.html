@@ -1498,9 +1498,117 @@
       border: 1px solid rgba(255, 224, 237, 0.85);
       box-shadow: 0 4px 10px rgba(42, 59, 71, 0.14);
     }
-    .guest-mode #cardModalCard .card-modal-app-icon {
-      filter: blur(6px);
-      opacity: 0.55;
+    .owner-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 2px 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--st-muted);
+    }
+    .owner-copy-btn {
+      border: 1px solid rgba(42, 59, 71, 0.14);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font: 800 12px inherit;
+      color: #1F3A3E;
+      background: linear-gradient(145deg, var(--st-cyan), var(--st-cyan-2));
+      cursor: pointer;
+    }
+    .owner-copy-btn:active { transform: scale(0.94); }
+    .thumb-chip-dl {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(18, 112, 122, 0.88);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .thumb-chip-dl:active { transform: scale(0.9); }
+    .shift-mode-row, .shift-cat-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .shift-mode-btn, .shift-cat-btn {
+      flex: 1;
+      border: 1px solid rgba(42, 59, 71, 0.14);
+      border-radius: 999px;
+      padding: 9px 8px;
+      font: 800 12.5px inherit;
+      color: var(--st-muted);
+      background: rgba(255, 255, 255, 0.62);
+      cursor: pointer;
+    }
+    .shift-mode-btn.active {
+      color: #2A3B47;
+      background: linear-gradient(145deg, var(--st-orange), var(--st-pink));
+      border-color: transparent;
+    }
+    .shift-cat-btn.active {
+      color: #1F3A3E;
+      background: linear-gradient(145deg, var(--st-cyan), var(--st-cyan-2));
+      border-color: transparent;
+    }
+    .shift-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 44vh;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .shift-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 224, 237, 0.78);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #E4F3F4, #F6E0EA);
+      box-shadow: var(--st-clay-sm);
+      color: var(--st-text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .shift-item:active { transform: scale(0.97); }
+    .shift-item-thumb {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #DDEFF1;
+    }
+    .shift-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .shift-item-title {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shift-item-meta {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--st-muted);
+      margin-top: 2px;
     }
     .owner-icon-preview {
       width: 72px;
@@ -1649,28 +1757,10 @@
     }
     .dl:active { transform: scale(0.88); }
 
-    /* GUEST BLUR (GPU cached layer) */
+    /* GUEST MODE (Clear cards, locked download & video playback) */
     .guest-mode .card { cursor: pointer; }
-    .guest-mode .card .thumb {
-      opacity: 0.76;
-    }
-    .guest-mode .card .thumb img {
-      filter: blur(8px);
-      transform: scale(1.08);
-    }
-    .guest-mode .card .card-body {
-      filter: blur(5px);
-      opacity: 0.58;
-    }
-    .guest-mode #cardModalCard .card-modal-thumb img {
-      filter: blur(9px);
-      transform: scale(1.12);
-      opacity: 0.65;
-    }
     .guest-mode #cardModalTitle,
     .guest-mode #cardModalSub {
-      filter: blur(6px);
-      opacity: 0.55;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -2616,6 +2706,60 @@
       opacity: 1;
       transform: translate3d(-50%, 0, 0) scale(1);
     }
+    .toast.is-multiline {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.42;
+      border-radius: 22px;
+      width: min(370px, 90%);
+      padding: 13px 18px;
+    }
+
+    /* TOP MEMBERS 3-SEC TOAST */
+    .top-members-toast {
+      position: absolute;
+      left: 50%;
+      top: calc(14px + var(--safe-top));
+      transform: translate3d(-50%, -140%, 0) scale(0.95);
+      z-index: 305;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--st-text);
+      background: linear-gradient(135deg, rgba(209, 240, 240, 0.96), rgba(255, 214, 232, 0.96), rgba(255, 212, 181, 0.96));
+      border: 1px solid rgba(255, 224, 237, 0.92);
+      box-shadow: 0 14px 32px rgba(96, 124, 138, 0.34);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .top-members-toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    .top-members-toast .tm-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #16A34A;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+    .top-members-toast .tm-live {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #15803D;
+      background: rgba(212, 245, 207, 0.95);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      text-transform: uppercase;
+    }
 
     /* UTILITIES */
     .spinner-svg { animation: spinRotate 0.7s linear infinite; }
@@ -3240,7 +3384,7 @@
 
         <!-- HIDDEN FILE INPUTS FOR OWNER UPLOAD & REPLACE -->
         <input type="file" id="upFilePicker" multiple hidden />
-        <input type="file" id="upPreviewMediaPicker" accept="image/*,video/*" multiple hidden />
+        <input type="file" id="upPreviewMediaPicker" multiple hidden />
         <input type="file" id="upPreviewFilesPicker" multiple hidden />
         <input type="file" id="upReplacePicker" hidden />
 
@@ -3299,6 +3443,12 @@
         </div>
 
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <div class="top-members-toast" id="topMembersToast" role="status" aria-live="polite">
+          <span class="tm-dot" aria-hidden="true"></span>
+          <span id="topMembersText">0 Joined Members</span>
+          <span class="tm-live">Live</span>
+        </div>
       </section>
 
     </main>
@@ -3393,23 +3543,82 @@
       let lastSyncedMetaKey = null;
       let lastSyncedRealMembers = null;
       let liveRealMembers = 0;
+      let liveBaseSpoofMembers = 0;
+      let liveAutoSpoofMembers = 0;
       let liveSpoofMembers = 0;
+      let liveSpoofAnchorDay = null;
+      let lastMetaDataSnapshot = null;
+      let spoofAnchorInitSent = false;
+
+      function getEffectiveNowMs() {
+        if (typeof window.__pzTrueBase === 'number' && typeof window.__pzPerfBase === 'number') {
+          return Math.round(window.__pzTrueBase + (performance.now() - window.__pzPerfBase));
+        }
+        return Date.now();
+      }
+
+      function getCurrentDayIndex() {
+        return Math.floor(getEffectiveNowMs() / 86400000);
+      }
+
+      function dailySpoofStep(dayIdx) {
+        let x = (Math.imul(dayIdx | 0, 1103515245) + 12345) >>> 0;
+        x ^= x >>> 16;
+        return (x % 4) + 1;
+      }
+
+      function calcAutoDailySpoof(anchorDay, nowDay) {
+        if (typeof anchorDay !== 'number' || isNaN(anchorDay) || nowDay <= anchorDay) return 0;
+        let sum = 0;
+        const cap = Math.min(nowDay, anchorDay + 3650);
+        for (let d = anchorDay + 1; d <= cap; d++) {
+          sum += dailySpoofStep(d);
+        }
+        return sum;
+      }
 
       function emitMemberCounts(data) {
-        liveRealMembers = Math.max(0, Math.floor(Number(data && data.realMembers) || 0));
-        liveSpoofMembers = Math.max(0, Math.floor(Number(data && data.spoofMembers) || 0));
+        if (data) lastMetaDataSnapshot = data;
+        const src = data || lastMetaDataSnapshot || {};
+        const nowDay = getCurrentDayIndex();
+
+        liveRealMembers = Math.max(0, Math.floor(Number(src.realMembers) || 0));
+        liveBaseSpoofMembers = Math.max(0, Math.floor(Number(src.spoofMembers) || 0));
+
+        const hasAnchor = typeof src.spoofAnchorDay === 'number' && !isNaN(src.spoofAnchorDay);
+        liveSpoofAnchorDay = hasAnchor ? Math.floor(src.spoofAnchorDay) : nowDay;
+
+        if (!hasAnchor && document.body.dataset.role === 'owner' && !spoofAnchorInitSent) {
+          spoofAnchorInitSent = true;
+          setDoc(doc(db, 'meta', 'public'), { spoofAnchorDay: nowDay }, { merge: true }).catch(() => {
+            spoofAnchorInitSent = false;
+          });
+        }
+
+        liveAutoSpoofMembers = calcAutoDailySpoof(liveSpoofAnchorDay, nowDay);
+        liveSpoofMembers = liveBaseSpoofMembers + liveAutoSpoofMembers;
+        window.__pzMetaLoaded = true;
+
         window.dispatchEvent(new CustomEvent('pikazoo-members-count', {
           detail: {
             real: liveRealMembers,
+            baseSpoof: liveBaseSpoofMembers,
+            autoSpoof: liveAutoSpoofMembers,
             spoof: liveSpoofMembers,
             total: liveRealMembers + liveSpoofMembers
           }
         }));
       }
 
+      window.addEventListener('pikazoo-server-time', () => {
+        if (lastMetaDataSnapshot) emitMemberCounts(lastMetaDataSnapshot);
+      });
+
       window.pikazooGetMemberCounts = function () {
         return {
           real: liveRealMembers,
+          baseSpoof: liveBaseSpoofMembers,
+          autoSpoof: liveAutoSpoofMembers,
           spoof: liveSpoofMembers,
           total: liveRealMembers + liveSpoofMembers
         };
@@ -3420,7 +3629,8 @@
         const val = Math.max(0, Math.floor(Number(count) || 0));
         await setDoc(doc(db, 'meta', 'public'), {
           realMembers: liveRealMembers,
-          spoofMembers: val
+          spoofMembers: val,
+          spoofAnchorDay: getCurrentDayIndex()
         }, { merge: true });
         return val;
       };
@@ -3689,6 +3899,8 @@
         art.dataset.kind = card.kind || '';
         art.dataset.desc = card.description || '';
         art.dataset.repoPath = card.repoPath || '';
+        art.dataset.assetId = card.assetId || '';
+        art.dataset.assetName = card.assetName || '';
         art.dataset.title = card.title || '';
         art.dataset.url = isGuest ? '#' : safeHrefUrl(card.downloadUrl);
         art.dataset.iconUrl = safeMediaUrl(card.iconUrl);
@@ -3991,77 +4203,158 @@
 
           const hookSnap = await getDocs(query(collection(db, 'cards'), where('category', '==', 'hook')));
           const existingMap = new Map();
+          const byAssetId = new Map();
           let maxOrder = -1;
           hookSnap.forEach((d) => {
             const data = d.data();
             existingMap.set(d.id, data);
+            const knownAssetId = data.assetId ? String(data.assetId) : (d.id.indexOf('hook_') === 0 ? d.id.slice(5) : '');
+            if (knownAssetId) byAssetId.set(knownAssetId, d.id);
             if (typeof data.order === 'number' && data.order > maxOrder) {
               maxOrder = data.order;
             }
           });
 
-          const activeIds = new Set();
+          const allAssets = [];
+          for (const rel of releases) {
+            const assets = Array.isArray(rel.assets) ? rel.assets : [];
+            const tagText = rel.tag_name ? ('Release ' + rel.tag_name) : (rel.name || 'GitHub Release');
+            for (const asset of assets) {
+              if (!asset || !asset.id) continue;
+              allAssets.push({ asset, tagText });
+            }
+          }
+
+          const matchedExistingIds = new Set();
+          const unmatchedAssets = [];
           const ops = [];
           let added = 0;
           let updated = 0;
           let hiddenCount = 0;
           let nextOrder = maxOrder + 1;
 
-          for (const rel of releases) {
-            const assets = Array.isArray(rel.assets) ? rel.assets : [];
-            const tagText = rel.tag_name ? ('Release ' + rel.tag_name) : (rel.name || 'GitHub Release');
-            for (const asset of assets) {
-              if (!asset || !asset.id) continue;
-              const cardId = 'hook_' + String(asset.id);
-              activeIds.add(cardId);
-              const dlUrl = asset.browser_download_url || '';
-              const sizeB = Number(asset.size) || 0;
-              const existing = existingMap.get(cardId);
+          // Pass 1: Match by exact assetId
+          for (const entry of allAssets) {
+            const asset = entry.asset;
+            const aId = String(asset.id);
+            const aName = String(asset.name || ('Release ' + aId));
+            const dlUrl = asset.browser_download_url || '';
+            const sizeB = Number(asset.size) || 0;
+            const directId = existingMap.has('hook_' + aId) ? ('hook_' + aId) : byAssetId.get(aId);
 
-              if (!existing) {
-                const sizeLabel = formatBytes(sizeB);
-                const desc = sizeLabel ? (tagText + ' \u00B7 ' + sizeLabel) : tagText;
-                ops.push({
-                  type: 'set',
-                  ref: doc(db, 'cards', cardId),
-                  data: {
-                    category: 'hook',
-                    title: asset.name || ('Release ' + asset.id),
-                    description: desc,
-                    thumbnailUrl: '',
-                    downloadUrl: dlUrl,
-                    kind: 'release',
-                    repoPath: '',
-                    sizeBytes: sizeB,
-                    order: nextOrder++,
-                    hidden: false,
-                    createdAt: serverTimestamp(),
-                    updatedAt: serverTimestamp()
-                  }
-                });
-                added++;
-              } else if (existing.downloadUrl !== dlUrl || Number(existing.sizeBytes || 0) !== sizeB) {
-                ops.push({
-                  type: 'update',
-                  ref: doc(db, 'cards', cardId),
-                  data: {
-                    downloadUrl: dlUrl,
-                    sizeBytes: sizeB,
-                    updatedAt: serverTimestamp()
-                  }
-                });
+            if (directId && existingMap.has(directId) && !matchedExistingIds.has(directId)) {
+              matchedExistingIds.add(directId);
+              const existing = existingMap.get(directId);
+              const needUpdate = existing.downloadUrl !== dlUrl
+                || Number(existing.sizeBytes || 0) !== sizeB
+                || existing.assetId !== aId
+                || existing.assetName !== aName
+                || existing.releaseMissing === true;
+
+              if (needUpdate) {
+                const patch = {
+                  assetId: aId,
+                  assetName: aName,
+                  downloadUrl: dlUrl,
+                  sizeBytes: sizeB,
+                  updatedAt: serverTimestamp()
+                };
+                if (existing.releaseMissing === true) {
+                  patch.hidden = false;
+                  patch.releaseMissing = false;
+                  patch.createdAt = serverTimestamp();
+                }
+                ops.push({ type: 'update', ref: doc(db, 'cards', directId), data: patch });
                 updated++;
               }
+            } else {
+              unmatchedAssets.push(entry);
             }
           }
 
+          // Pass 2: Adopt old card with matching filename (or create new card)
+          for (const entry of unmatchedAssets) {
+            const asset = entry.asset;
+            const tagText = entry.tagText;
+            const aId = String(asset.id);
+            const aName = String(asset.name || ('Release ' + aId));
+            const normName = aName.trim().toLowerCase();
+            const dlUrl = asset.browser_download_url || '';
+            const sizeB = Number(asset.size) || 0;
+
+            let adoptId = null;
+            let bestScore = -1;
+            existingMap.forEach((data, id) => {
+              if (matchedExistingIds.has(id)) return;
+              const storedAssetName = String(data.assetName || '').trim().toLowerCase();
+              const storedTitle = String(data.title || '').trim().toLowerCase();
+              let score = -1;
+              if (storedAssetName && storedAssetName === normName) score = 2;
+              else if (storedTitle && storedTitle === normName) score = 1;
+              if (score >= 0) {
+                if (data.releaseMissing || data.hidden) score += 10;
+                if (score > bestScore) {
+                  bestScore = score;
+                  adoptId = id;
+                }
+              }
+            });
+
+            if (adoptId) {
+              matchedExistingIds.add(adoptId);
+              ops.push({
+                type: 'update',
+                ref: doc(db, 'cards', adoptId),
+                data: {
+                  assetId: aId,
+                  assetName: aName,
+                  downloadUrl: dlUrl,
+                  sizeBytes: sizeB,
+                  hidden: false,
+                  releaseMissing: false,
+                  createdAt: serverTimestamp(),
+                  updatedAt: serverTimestamp()
+                }
+              });
+              updated++;
+            } else {
+              const cardId = 'hook_' + aId;
+              const sizeLabel = formatBytes(sizeB);
+              const desc = sizeLabel ? (tagText + ' \u00B7 ' + sizeLabel) : tagText;
+              ops.push({
+                type: 'set',
+                ref: doc(db, 'cards', cardId),
+                data: {
+                  category: 'hook',
+                  title: aName,
+                  assetId: aId,
+                  assetName: aName,
+                  description: desc,
+                  thumbnailUrl: '',
+                  downloadUrl: dlUrl,
+                  kind: 'release',
+                  repoPath: '',
+                  sizeBytes: sizeB,
+                  order: nextOrder++,
+                  hidden: false,
+                  releaseMissing: false,
+                  createdAt: serverTimestamp(),
+                  updatedAt: serverTimestamp()
+                }
+              });
+              added++;
+            }
+          }
+
+          // Pass 3: Keep deleted-release cards intact (only hide from Members)
           existingMap.forEach((data, id) => {
-            if ((data.kind === 'release' || id.indexOf('hook_') === 0) && !activeIds.has(id) && data.hidden !== true) {
+            if ((data.kind === 'release' || id.indexOf('hook_') === 0) && !matchedExistingIds.has(id) && (data.hidden !== true || data.releaseMissing !== true)) {
               ops.push({
                 type: 'update',
                 ref: doc(db, 'cards', id),
                 data: {
                   hidden: true,
+                  releaseMissing: true,
                   updatedAt: serverTimestamp()
                 }
               });
@@ -5240,16 +5533,17 @@
       var lockCount   = 0;
       var copied      = false;
 
-      function showToast(msg) {
+      function showToast(msg, durationMs, multiline) {
         toast.textContent = msg;
         if (typeof window.pikazooApplyTextDir === 'function') {
           window.pikazooApplyTextDir(toast, msg);
         }
+        toast.classList.toggle('is-multiline', !!multiline);
         toast.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toast.classList.remove('show');
-        }, 2200);
+        }, durationMs || 2200);
       }
 
       function lockScroll() {
@@ -5410,9 +5704,9 @@
       }
 
       function refreshMembersUI(detail) {
-        var d = detail || (typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { real: 0, spoof: 0, total: 0 });
+        var d = detail || (typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { real: 0, baseSpoof: 0, autoSpoof: 0, spoof: 0, total: 0 });
         animateMemberNumber(d.total);
-        if (spoofMenuSub) spoofMenuSub.textContent = 'Real: ' + d.real + ' \u00B7 Spoof: ' + d.spoof;
+        if (spoofMenuSub) spoofMenuSub.textContent = 'Real: ' + d.real + ' \u00B7 Spoof: ' + d.spoof + ' (+' + (d.autoSpoof || 0) + ' daily)';
         if (spoofModal && spoofModal.classList.contains('show')) {
           if (spoofRealVal) spoofRealVal.textContent = String(d.real);
           if (spoofTotalVal) spoofTotalVal.textContent = String(d.total);
@@ -5422,19 +5716,19 @@
 
       function updateSpoofPreview() {
         if (!spoofLivePreview || !spoofInput) return;
-        var counts = typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { real: 0, spoof: 0, total: 0 };
+        var counts = typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { real: 0, baseSpoof: 0, autoSpoof: 0, spoof: 0, total: 0 };
         var sp = Math.max(0, Math.floor(Number(spoofInput.value) || 0));
         var tot = counts.real + sp;
-        spoofLivePreview.textContent = 'Sab ko dikhega: ' + counts.real + ' (Real) + ' + sp + ' (Spoof) = ' + tot + ' Joined Members';
+        spoofLivePreview.textContent = 'Save karne par: ' + counts.real + ' (Real) + ' + sp + ' (Base) = ' + tot + ' Joined (phir daily +1..4 auto badhega)';
       }
 
       function openSpoofModal() {
         if (document.body.dataset.role !== 'owner' || !spoofModal) return;
         closeDrawer();
-        var counts = typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { real: 0, spoof: 0, total: 0 };
+        var counts = typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { real: 0, baseSpoof: 0, autoSpoof: 0, spoof: 0, total: 0 };
         if (spoofRealVal) spoofRealVal.textContent = String(counts.real);
         if (spoofTotalVal) spoofTotalVal.textContent = String(counts.total);
-        if (spoofInput) spoofInput.value = String(counts.spoof);
+        if (spoofInput) spoofInput.value = String(typeof counts.baseSpoof === 'number' ? counts.baseSpoof : counts.spoof);
         updateSpoofPreview();
         spoofModal.classList.add('show');
         spoofModal.setAttribute('aria-hidden', 'false');
@@ -5775,9 +6069,219 @@
         ownerEditModal.classList.remove('show');
         ownerEditModal.setAttribute('aria-hidden', 'true');
         activeEditHandler = null;
+        ownerEditSave.style.display = '';
         ownerEditSave.disabled = false;
         ownerEditSave.textContent = 'Save';
         unlockScroll();
+      }
+
+      function copyOwnerFieldText(text, label) {
+        var val = String(text || '');
+        if (!val) { showToast('Copy karne ke liye kuch nahi hai'); return; }
+        var done = function (ok) {
+          showToast(ok ? (label + ' copied') : 'Auto-copy failed');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(function () { done(true); }).catch(function () { done(fallbackCopy(val)); });
+        } else {
+          done(fallbackCopy(val));
+        }
+      }
+
+      function isImageFileSelected(file) {
+        var t = (file && file.type) || '';
+        if (t.indexOf('image/') === 0) return true;
+        return /\.(png|jpe?g|webp|gif|bmp|svg|ico|heic|heif)$/i.test((file && file.name) || '');
+      }
+
+      async function downloadMediaToDevice(url, filename) {
+        if (!url) { showToast('Download karne ke liye file nahi hai'); return; }
+        var cleanName = String(filename || 'media').replace(/[\\/:*?"<>|]/g, '_');
+        showToast('Downloading ' + cleanName + '...');
+        try {
+          if (url.indexOf('data:') === 0) {
+            var aData = document.createElement('a');
+            aData.href = url;
+            aData.download = cleanName;
+            document.body.appendChild(aData);
+            aData.click();
+            document.body.removeChild(aData);
+            return;
+          }
+          var res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var blob = await res.blob();
+          var blobUrl = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = cleanName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 5000);
+        } catch (err) {
+          window.open(url, '_blank', 'noopener');
+        }
+      }
+
+      function openShiftModal(card) {
+        closeOwnerAction();
+        ownerEditFields.innerHTML = '';
+        ownerEditTitle.textContent = 'Shift Card Details';
+        ownerEditSub.textContent = 'Title, Description, Icon & Thumbnails dusre card par shift karein (Backend file safe rahegi).';
+        ownerEditSave.style.display = 'none';
+
+        var shiftMode = 'copy';
+        var shiftCat = card.category || 'hook';
+        var isShifting = false;
+
+        var modeRow = document.createElement('div');
+        modeRow.className = 'shift-mode-row';
+        var btnCopyShift = document.createElement('button');
+        btnCopyShift.type = 'button';
+        btnCopyShift.className = 'shift-mode-btn active';
+        btnCopyShift.textContent = 'Copy Shift';
+        var btnMoveShift = document.createElement('button');
+        btnMoveShift.type = 'button';
+        btnMoveShift.className = 'shift-mode-btn';
+        btnMoveShift.textContent = 'Move Shift';
+        modeRow.appendChild(btnCopyShift);
+        modeRow.appendChild(btnMoveShift);
+
+        var catRow = document.createElement('div');
+        catRow.className = 'shift-cat-row';
+        var catBtns = {};
+        ['hook', 'file', 'preview'].forEach(function (c) {
+          var cb = document.createElement('button');
+          cb.type = 'button';
+          cb.className = 'shift-cat-btn' + (c === shiftCat ? ' active' : '');
+          cb.textContent = c.toUpperCase();
+          cb.addEventListener('click', function () {
+            shiftCat = c;
+            Object.keys(catBtns).forEach(function (k) {
+              catBtns[k].classList.toggle('active', k === shiftCat);
+            });
+            renderTargetCards();
+          });
+          catBtns[c] = cb;
+          catRow.appendChild(cb);
+        });
+
+        btnCopyShift.addEventListener('click', function () {
+          shiftMode = 'copy';
+          btnCopyShift.classList.add('active');
+          btnMoveShift.classList.remove('active');
+        });
+        btnMoveShift.addEventListener('click', function () {
+          shiftMode = 'move';
+          btnMoveShift.classList.add('active');
+          btnCopyShift.classList.remove('active');
+        });
+
+        var listBox = document.createElement('div');
+        listBox.className = 'shift-list';
+
+        function renderTargetCards() {
+          listBox.innerHTML = '';
+          var all = (window.pikazooCards || []).filter(function (c) {
+            return c.id !== card.id && c.category === shiftCat;
+          });
+          all.sort(function (a, b) {
+            var ao = typeof a.order === 'number' ? a.order : 999999;
+            var bo = typeof b.order === 'number' ? b.order : 999999;
+            return ao - bo;
+          });
+          if (!all.length) {
+            var em = document.createElement('div');
+            em.className = 'thumb-empty-box';
+            em.textContent = 'Is category mein koi dusra card nahi hai.';
+            listBox.appendChild(em);
+            return;
+          }
+          all.forEach(function (target) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'shift-item';
+
+            var tImg = document.createElement('img');
+            tImg.className = 'shift-item-thumb';
+            var previewSrc = target.iconUrl || target.thumbnailUrl || (Array.isArray(target.thumbnails) && target.thumbnails[0]) || '';
+            if (previewSrc) {
+              tImg.src = previewSrc;
+            } else {
+              tImg.style.visibility = 'hidden';
+            }
+
+            var info = document.createElement('div');
+            info.className = 'shift-item-info';
+            var tTitle = document.createElement('span');
+            tTitle.className = 'shift-item-title';
+            tTitle.textContent = target.title || 'Untitled';
+            var tMeta = document.createElement('span');
+            tMeta.className = 'shift-item-meta';
+            tMeta.textContent = (target.assetName || (target.repoPath ? String(target.repoPath).split('/').pop() : '') || target.category.toUpperCase()) + (target.hidden ? ' · Hidden' : '');
+            info.appendChild(tTitle);
+            info.appendChild(tMeta);
+
+            var arrow = document.createElement('span');
+            arrow.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+
+            btn.appendChild(tImg);
+            btn.appendChild(info);
+            btn.appendChild(arrow);
+
+            btn.addEventListener('click', async function () {
+              if (isShifting) return;
+              isShifting = true;
+              ownerEditSub.textContent = 'Shifting details...';
+              try {
+                var srcThumbs = [];
+                if (Array.isArray(card.thumbnails) && card.thumbnails.length) {
+                  srcThumbs = card.thumbnails.slice();
+                } else if (card.thumbnailUrl) {
+                  srcThumbs = [card.thumbnailUrl];
+                }
+                var payload = {
+                  title: card.title || 'Untitled',
+                  description: card.description || '',
+                  iconUrl: card.iconUrl || '',
+                  thumbnails: srcThumbs,
+                  thumbnailUrl: srcThumbs[0] || ''
+                };
+                await window.pikazooUpdateCard(target.id, payload);
+
+                if (shiftMode === 'move') {
+                  var resetTitle = card.assetName || (card.repoPath ? String(card.repoPath).split('/').pop() : '') || 'Untitled';
+                  await window.pikazooUpdateCard(card.id, {
+                    title: resetTitle,
+                    description: '',
+                    iconUrl: '',
+                    thumbnails: [],
+                    thumbnailUrl: ''
+                  });
+                }
+
+                showToast((shiftMode === 'move' ? 'Moved' : 'Copied') + ' details to "' + (target.title || 'card') + '"');
+                closeOwnerEdit();
+              } catch (err) {
+                showToast('Shift failed: ' + (err && err.message ? err.message : 'Error'));
+                ownerEditSub.textContent = 'Try again';
+                isShifting = false;
+              }
+            });
+
+            listBox.appendChild(btn);
+          });
+        }
+
+        renderTargetCards();
+        ownerEditFields.appendChild(modeRow);
+        ownerEditFields.appendChild(catRow);
+        ownerEditFields.appendChild(listBox);
+
+        ownerEditModal.classList.add('show');
+        ownerEditModal.setAttribute('aria-hidden', 'false');
+        lockScroll();
       }
 
       function compressImageFile(file) {
@@ -5810,6 +6314,7 @@
       function openEditField(card, mode) {
         closeOwnerAction();
         ownerEditFields.innerHTML = '';
+        ownerEditSave.style.display = '';
 
         if (mode === 'title') {
           var fileExt = '';
@@ -5837,6 +6342,18 @@
               : 'Format (' + fileExt + ') locked hai — download bhi naye naam se hogi.')
             : 'Members par 1 second mein update ho jayega.';
 
+          var titleHead = document.createElement('div');
+          titleHead.className = 'owner-field-head';
+          var titleLbl = document.createElement('span');
+          titleLbl.textContent = 'Card Title';
+          var copyTitleBtn = document.createElement('button');
+          copyTitleBtn.type = 'button';
+          copyTitleBtn.className = 'owner-copy-btn';
+          copyTitleBtn.textContent = 'Copy Title';
+          titleHead.appendChild(titleLbl);
+          titleHead.appendChild(copyTitleBtn);
+          ownerEditFields.appendChild(titleHead);
+
           var inp = document.createElement('input');
           inp.type = 'text';
           inp.className = 'owner-input';
@@ -5849,6 +6366,12 @@
               window.pikazooApplyTextDir(inp, inp.value || inp.placeholder);
             });
           }
+
+          copyTitleBtn.addEventListener('click', function () {
+            var v = inp.value.trim();
+            var full = fileExt ? (v ? (v.toLowerCase().endsWith(fileExt.toLowerCase()) ? v : (v + fileExt)) : '') : v;
+            copyOwnerFieldText(full || card.title || '', 'Title');
+          });
 
           if (fileExt) {
             var nameWrap = document.createElement('div');
@@ -5883,6 +6406,19 @@
         } else if (mode === 'desc') {
           ownerEditTitle.textContent = 'Change Description';
           ownerEditSub.textContent = 'Full description card open karne par dikhegi.';
+
+          var descHead = document.createElement('div');
+          descHead.className = 'owner-field-head';
+          var descLbl = document.createElement('span');
+          descLbl.textContent = 'Description';
+          var copyDescBtn = document.createElement('button');
+          copyDescBtn.type = 'button';
+          copyDescBtn.className = 'owner-copy-btn';
+          copyDescBtn.textContent = 'Copy Description';
+          descHead.appendChild(descLbl);
+          descHead.appendChild(copyDescBtn);
+          ownerEditFields.appendChild(descHead);
+
           var ta = document.createElement('textarea');
           ta.className = 'owner-textarea';
           ta.maxLength = 2000;
@@ -5894,6 +6430,9 @@
               window.pikazooApplyTextDir(ta, ta.value || ta.placeholder);
             });
           }
+          copyDescBtn.addEventListener('click', function () {
+            copyOwnerFieldText(ta.value, 'Description');
+          });
           ownerEditFields.appendChild(ta);
 
           activeEditHandler = async function () {
@@ -5961,9 +6500,20 @@
                 renderStrip();
               });
 
+              var dlBtn = document.createElement('button');
+              dlBtn.type = 'button';
+              dlBtn.className = 'thumb-chip-dl';
+              dlBtn.setAttribute('aria-label', 'Download thumbnail ' + (idx + 1));
+              dlBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>';
+              dlBtn.addEventListener('click', function () {
+                var baseFn = String(card.title || 'thumb').replace(/\.[^.]+$/, '');
+                downloadMediaToDevice(src, baseFn + '_thumb_' + (idx + 1) + '.jpg');
+              });
+
               chip.appendChild(im);
               chip.appendChild(num);
               chip.appendChild(del);
+              chip.appendChild(dlBtn);
               stripEl.appendChild(chip);
             });
           }
@@ -5993,7 +6543,6 @@
 
           var fileInp = document.createElement('input');
           fileInp.type = 'file';
-          fileInp.accept = 'image/*';
           fileInp.multiple = true;
           fileInp.hidden = true;
 
@@ -6003,7 +6552,7 @@
           var pickBtn = document.createElement('button');
           pickBtn.type = 'button';
           pickBtn.className = 'btn btn-cyan';
-          pickBtn.textContent = 'Pick Images';
+          pickBtn.textContent = 'Pick Files';
 
           var resetBtn = document.createElement('button');
           resetBtn.type = 'button';
@@ -6026,7 +6575,13 @@
           });
 
           fileInp.addEventListener('change', async function () {
-            var files = Array.prototype.slice.call(fileInp.files || []);
+            var allFiles = Array.prototype.slice.call(fileInp.files || []);
+            var files = allFiles.filter(isImageFileSelected);
+            if (allFiles.length && !files.length) {
+              showToast('Sirf image files select karein');
+              fileInp.value = '';
+              return;
+            }
             if (!files.length) return;
             var space = MAX_THUMBS - workingThumbs.length;
             if (space <= 0) { showToast('Maximum 15 thumbnails allow hain'); fileInp.value = ''; return; }
@@ -6047,7 +6602,7 @@
               showToast('Kuch images load nahi ho sakin');
             } finally {
               pickBtn.disabled = false;
-              pickBtn.textContent = 'Pick Images';
+              pickBtn.textContent = 'Pick Files';
               fileInp.value = '';
             }
           });
@@ -6090,7 +6645,7 @@
           };
         } else if (mode === 'icon') {
           ownerEditTitle.textContent = 'Set App Icon';
-          ownerEditSub.textContent = 'Title ke aage dikhne wala square App Icon lagayein.';
+          ownerEditSub.textContent = 'Title ke aage dikhne wala square App Icon lagayein ya download karein.';
 
           var icoPrev = document.createElement('div');
           icoPrev.className = 'owner-icon-preview';
@@ -6108,7 +6663,6 @@
 
           var icoFileInp = document.createElement('input');
           icoFileInp.type = 'file';
-          icoFileInp.accept = 'image/*';
           icoFileInp.hidden = true;
 
           var icoRow = document.createElement('div');
@@ -6117,14 +6671,21 @@
           var icoPickBtn = document.createElement('button');
           icoPickBtn.type = 'button';
           icoPickBtn.className = 'btn btn-cyan';
-          icoPickBtn.textContent = 'Pick Icon';
+          icoPickBtn.textContent = 'Pick File';
+
+          var icoDlBtn = document.createElement('button');
+          icoDlBtn.type = 'button';
+          icoDlBtn.className = 'btn';
+          icoDlBtn.textContent = 'Download';
+          if (!card.iconUrl) icoDlBtn.style.display = 'none';
 
           var icoResetBtn = document.createElement('button');
           icoResetBtn.type = 'button';
           icoResetBtn.className = 'btn';
-          icoResetBtn.textContent = 'Remove Icon';
+          icoResetBtn.textContent = 'Remove';
 
           icoRow.appendChild(icoPickBtn);
+          icoRow.appendChild(icoDlBtn);
           icoRow.appendChild(icoResetBtn);
 
           icoUrlInp.addEventListener('input', function () {
@@ -6132,9 +6693,18 @@
             if (/^(https?:\/\/|data:image\/)/i.test(v)) {
               icoImg.src = v;
               icoPrev.style.display = '';
+              icoDlBtn.style.display = '';
             } else {
               icoPrev.style.display = 'none';
+              icoDlBtn.style.display = 'none';
             }
+          });
+
+          icoDlBtn.addEventListener('click', function () {
+            var u = icoUrlInp.value.trim();
+            if (!u) return;
+            var baseFn = String(card.title || 'icon').replace(/\.[^.]+$/, '');
+            downloadMediaToDevice(u, baseFn + '_icon.png');
           });
 
           icoPickBtn.addEventListener('click', function () {
@@ -6151,20 +6721,25 @@
           icoFileInp.addEventListener('change', function () {
             var f = icoFileInp.files && icoFileInp.files[0];
             if (!f) return;
+            if (!isImageFileSelected(f)) {
+              showToast('Sirf image file select karein');
+              icoFileInp.value = '';
+              return;
+            }
             icoPickBtn.disabled = true;
             icoPickBtn.textContent = 'Loading...';
             var reader = new FileReader();
             reader.onerror = function () {
               showToast('Icon load failed');
               icoPickBtn.disabled = false;
-              icoPickBtn.textContent = 'Pick Icon';
+              icoPickBtn.textContent = 'Pick File';
             };
             reader.onload = function () {
               var im = new Image();
               im.onerror = function () {
                 showToast('Invalid image');
                 icoPickBtn.disabled = false;
-                icoPickBtn.textContent = 'Pick Icon';
+                icoPickBtn.textContent = 'Pick File';
               };
               im.onload = function () {
                 var size = 256;
@@ -6180,8 +6755,9 @@
                 icoUrlInp.value = dataUrl;
                 icoImg.src = dataUrl;
                 icoPrev.style.display = '';
+                icoDlBtn.style.display = '';
                 icoPickBtn.disabled = false;
-                icoPickBtn.textContent = 'Pick Icon';
+                icoPickBtn.textContent = 'Pick File';
                 icoFileInp.value = '';
               };
               im.src = reader.result;
@@ -6193,6 +6769,7 @@
             icoUrlInp.value = '';
             icoImg.src = '';
             icoPrev.style.display = 'none';
+            icoDlBtn.style.display = 'none';
           });
 
           ownerEditFields.appendChild(icoPrev);
@@ -6203,7 +6780,7 @@
           activeEditHandler = async function () {
             var val = icoUrlInp.value.trim();
             if (val && !/^(https?:\/\/|data:image\/)/i.test(val)) {
-              showToast('Valid image URL ya Pick Icon use karein');
+              showToast('Valid image URL ya Pick File use karein');
               return;
             }
             if (val.indexOf('data:image/') === 0) {
@@ -6300,7 +6877,11 @@
           }
         );
 
-        if (card.category === 'file' || card.category === 'preview') {
+        addActionBtn('Shift Details (Copy / Move)', '', function () {
+          openShiftModal(card);
+        });
+
+        if (card.category === 'hook' || card.category === 'file' || card.category === 'preview') {
           addActionBtn('Permanent Delete File', 'is-danger', function () {
             openConfirmDelete(card);
           });
@@ -7093,6 +7674,25 @@
         }
       }
 
+      async function githubDeleteReleaseAsset(assetId) {
+        if (!assetId) return;
+        var token = getGhToken();
+        if (!token) throw new Error('GitHub token set nahi hai (Menu -> Settings)');
+        var url = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/releases/assets/' + encodeURIComponent(String(assetId));
+        var res = await fetch(url, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok && res.status !== 404) {
+          var errTxt = '';
+          try { var j = await res.json(); errTxt = j && j.message ? j.message : ''; } catch (e) {}
+          throw new Error('Release asset delete HTTP ' + res.status + (errTxt ? ': ' + errTxt : ''));
+        }
+      }
+
       function captureVideoThumbDataUrl(file) {
         return new Promise(function (resolve) {
           var done = false;
@@ -7573,7 +8173,7 @@
         if (!getGhToken()) { openSettingsModal(); showToast('Pehle Settings mein GitHub token daalein'); return; }
         replaceTargetCard = card;
         upReplacePicker.value = '';
-        upReplacePicker.accept = card.category === 'preview' ? 'image/*,video/*' : '';
+        upReplacePicker.removeAttribute('accept');
         upReplacePicker.click();
       }
 
@@ -7688,7 +8288,9 @@
       function openConfirmDelete(card) {
         closeOwnerAction();
         deleteTargetCard = card;
-        delConfirmText.textContent = 'Permanently delete "' + (card.title || 'card') + '"? GitHub file aur Firestore card dono delete ho jayenge.';
+        delConfirmText.textContent = card.category === 'hook'
+          ? 'Permanently delete "' + (card.title || 'card') + '"? GitHub Release file, icon, thumbnails aur Firestore card sab delete ho jayenge.'
+          : 'Permanently delete "' + (card.title || 'card') + '"? GitHub file aur Firestore card dono delete ho jayenge.';
         if (typeof window.pikazooApplyTextDir === 'function') {
           window.pikazooApplyTextDir(delConfirmText, delConfirmText.textContent);
         }
@@ -7712,36 +8314,59 @@
         delConfirmBtn.addEventListener('click', async function () {
           var card = deleteTargetCard;
           if (!card || delConfirmBtn.disabled) return;
-          if (card.repoPath && !getGhToken()) {
+
+          var thumbPrefix = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/Thumb/';
+          var toDelThumbs = [];
+          if (Array.isArray(card.thumbnails)) {
+            card.thumbnails.forEach(function (tu) {
+              if (typeof tu === 'string' && tu.indexOf(thumbPrefix) === 0 && toDelThumbs.indexOf(tu) === -1) toDelThumbs.push(tu);
+            });
+          }
+          if (card.thumbnailUrl && card.thumbnailUrl.indexOf(thumbPrefix) === 0 && toDelThumbs.indexOf(card.thumbnailUrl) === -1) {
+            toDelThumbs.push(card.thumbnailUrl);
+          }
+          if (card.iconUrl && card.iconUrl.indexOf(thumbPrefix) === 0 && toDelThumbs.indexOf(card.iconUrl) === -1) {
+            toDelThumbs.push(card.iconUrl);
+          }
+
+          var releaseAssetId = card.assetId ? String(card.assetId) : (String(card.id || '').indexOf('hook_') === 0 ? String(card.id).slice(5) : '');
+          var needsGhToken = !!(card.repoPath || toDelThumbs.length || (card.category === 'hook' && releaseAssetId && !card.releaseMissing));
+
+          if (needsGhToken && !getGhToken()) {
             closeConfirmDelete();
             openSettingsModal();
-            showToast('GitHub file delete karne ke liye token daalein');
+            showToast('GitHub se delete karne ke liye Settings mein token daalein');
             return;
           }
+
           delConfirmBtn.disabled = true;
           delConfirmBtn.textContent = 'Deleting...';
           try {
+            if (card.category === 'hook' && releaseAssetId && getGhToken()) {
+              try {
+                await githubDeleteReleaseAsset(releaseAssetId);
+              } catch (eRel) {
+                if (!card.releaseMissing) throw eRel;
+              }
+            }
             if (card.repoPath) {
-              await githubDeleteContent(card.repoPath, 'Delete ' + card.repoPath);
-            }
-            var thumbPrefix = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/Thumb/';
-            var toDelThumbs = [];
-            if (Array.isArray(card.thumbnails)) {
-              card.thumbnails.forEach(function (tu) {
-                if (typeof tu === 'string' && tu.indexOf(thumbPrefix) === 0 && toDelThumbs.indexOf(tu) === -1) toDelThumbs.push(tu);
-              });
-            }
-            if (card.thumbnailUrl && card.thumbnailUrl.indexOf(thumbPrefix) === 0 && toDelThumbs.indexOf(card.thumbnailUrl) === -1) {
-              toDelThumbs.push(card.thumbnailUrl);
-            }
-            if (card.iconUrl && card.iconUrl.indexOf(thumbPrefix) === 0 && toDelThumbs.indexOf(card.iconUrl) === -1) {
-              toDelThumbs.push(card.iconUrl);
+              try {
+                await githubDeleteContent(card.repoPath, 'Delete ' + card.repoPath);
+              } catch (eRepo) {
+                if (!/404/.test(String(eRepo && eRepo.message))) throw eRepo;
+              }
             }
             for (var ti = 0; ti < toDelThumbs.length; ti++) {
               var thumbRepoPath = 'Thumb/' + decodeURIComponent(toDelThumbs[ti].slice(thumbPrefix.length));
               try { await githubDeleteContent(thumbRepoPath, 'Delete ' + thumbRepoPath); } catch (eT) {}
             }
             await window.pikazooDeleteCard(card.id);
+            if (Array.isArray(window.pikazooCards)) {
+              window.pikazooCards = window.pikazooCards.filter(function (c) { return c.id !== card.id; });
+              if (typeof window.pikazooSyncPublicMeta === 'function') {
+                window.pikazooSyncPublicMeta(window.pikazooCards);
+              }
+            }
             showToast('Permanently deleted');
             closeConfirmDelete();
           } catch (err) {
@@ -7896,7 +8521,124 @@
         }
       }
 
+      /* GUEST SCROLL SPOOF (3.5s Skeleton + Hinglish Toast) */
+      var guestSpoofActive = false;
+      var guestSpoofTimer = null;
+      var guestSpoofCooldownUntil = 0;
+
+      function clearGuestSpoofSkeletons() {
+        $$('.guest-spoof-skel').forEach(function (el) {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        });
+      }
+
+      function cancelGuestSpoof() {
+        if (guestSpoofTimer) { clearTimeout(guestSpoofTimer); guestSpoofTimer = null; }
+        guestSpoofActive = false;
+        clearGuestSpoofSkeletons();
+      }
+
+      function triggerGuestScrollSpoof() {
+        if (!document.body.classList.contains('guest-mode')) return;
+        var homeScr = $('#screen-home');
+        if (!homeScr || !homeScr.classList.contains('is-active')) return;
+        if (guestSpoofActive || Date.now() < guestSpoofCooldownUntil) return;
+        var activeGrid = document.querySelector('.panel.active .grid');
+        if (!activeGrid || !activeGrid.querySelector('.card')) return;
+
+        guestSpoofActive = true;
+        var savedTop = homeScroll ? Math.max(0, homeScroll.scrollTop - 16) : 0;
+
+        for (var i = 0; i < 3; i++) {
+          var sk = document.createElement('div');
+          sk.className = 'skel-card guest-spoof-skel';
+          sk.setAttribute('aria-hidden', 'true');
+          sk.innerHTML = '<div class="skel-thumb"></div><div class="skel-line"></div><div class="skel-line sm"></div>';
+          activeGrid.appendChild(sk);
+        }
+
+        if (homeScroll) {
+          homeScroll.scrollTo({ top: homeScroll.scrollHeight, behavior: 'smooth' });
+        }
+
+        guestSpoofTimer = setTimeout(function () {
+          guestSpoofTimer = null;
+          clearGuestSpoofSkeletons();
+          guestSpoofActive = false;
+          guestSpoofCooldownUntil = Date.now() + 2500;
+          if (homeScroll) {
+            var maxTop = Math.max(0, homeScroll.scrollHeight - homeScroll.clientHeight);
+            homeScroll.scrollTo({ top: Math.min(savedTop, maxTop), behavior: 'smooth' });
+          }
+          if (document.body.classList.contains('guest-mode')) {
+            showToast('Tum Guest Member ho, Premium nahi! Is liye tum mazeed detail nahi dekh sakte. Login karne ke baad hi is Premium Store ka 100% uploaded content dekh aur download kar sakte ho!', 4500, true);
+          }
+        }, 3500);
+      }
+
+      if (homeScroll) {
+        homeScroll.addEventListener('scroll', function () {
+          if (!document.body.classList.contains('guest-mode') || guestSpoofActive) return;
+          if (homeScroll.scrollHeight <= homeScroll.clientHeight + 12) return;
+          if (homeScroll.scrollTop + homeScroll.clientHeight >= homeScroll.scrollHeight - 24) {
+            triggerGuestScrollSpoof();
+          }
+        }, { passive: true });
+
+        var gTouchY = 0;
+        homeScroll.addEventListener('touchstart', function (e) {
+          gTouchY = (e.touches && e.touches[0]) ? e.touches[0].clientY : 0;
+        }, { passive: true });
+        homeScroll.addEventListener('touchend', function (e) {
+          if (!document.body.classList.contains('guest-mode') || guestSpoofActive) return;
+          var endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : gTouchY;
+          if ((gTouchY - endY) > 36 && homeScroll.scrollTop + homeScroll.clientHeight >= homeScroll.scrollHeight - 36) {
+            triggerGuestScrollSpoof();
+          }
+        }, { passive: true });
+      }
+
+      /* TOP LIVE MEMBERS 3-SECOND TOAST */
+      var topMembersToast = $('#topMembersToast');
+      var topMembersText  = $('#topMembersText');
+      var topMembersTimer = null;
+      var topMembersShownThisVisit = false;
+
+      function tryShowTopMembersToast() {
+        var homeScr = $('#screen-home');
+        if (!topMembersToast || !homeScr) return;
+        if (!homeScr.classList.contains('is-active')) {
+          topMembersShownThisVisit = false;
+          topMembersToast.classList.remove('show');
+          if (topMembersTimer) { clearTimeout(topMembersTimer); topMembersTimer = null; }
+          return;
+        }
+        if (topMembersShownThisVisit || !window.__pzMetaLoaded) return;
+        var counts = typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { total: 0 };
+        topMembersShownThisVisit = true;
+        if (topMembersText) topMembersText.textContent = counts.total + ' Joined Members';
+        topMembersToast.classList.add('show');
+        if (topMembersTimer) clearTimeout(topMembersTimer);
+        topMembersTimer = setTimeout(function () {
+          topMembersToast.classList.remove('show');
+          topMembersTimer = null;
+        }, 3000);
+      }
+
+      var homeScreenNode = $('#screen-home');
+      if (homeScreenNode) {
+        new MutationObserver(tryShowTopMembersToast).observe(homeScreenNode, { attributes: true, attributeFilter: ['class'] });
+      }
+      window.addEventListener('pikazoo-members-count', function () {
+        if (topMembersText && topMembersToast && topMembersToast.classList.contains('show')) {
+          var counts = typeof window.pikazooGetMemberCounts === 'function' ? window.pikazooGetMemberCounts() : { total: 0 };
+          topMembersText.textContent = counts.total + ' Joined Members';
+        }
+        tryShowTopMembersToast();
+      });
+
       function setTab(tab) {
+        cancelGuestSpoof();
         tabs.forEach(function (t) {
           var on = (t === tab);
           t.classList.toggle('active', on);
