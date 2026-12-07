@@ -4448,6 +4448,17 @@
             }
           }
 
+          const normHookKey = (s) => String(s || '')
+            .trim()
+            .toLowerCase()
+            .replace(/\.[a-z0-9]{1,8}$/i, '')
+            .replace(/(^|[^a-z0-9])v?\d+(?:\.\d+)+(?=[^a-z0-9]|$)/g, ' ')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+          const hasCardMedia = (d) => !!(
+            d && (d.iconUrl || d.thumbnailUrl || (Array.isArray(d.thumbnails) && d.thumbnails.length))
+          );
+
           const matchedExistingIds = new Set();
           const unmatchedAssets = [];
           const ops = [];
@@ -4468,11 +4479,31 @@
             if (directId && existingMap.has(directId) && !matchedExistingIds.has(directId)) {
               matchedExistingIds.add(directId);
               const existing = existingMap.get(directId);
+              const looseName = normHookKey(aName);
+
+              // Rescue media/title from any duplicate releaseMissing card
+              let donorId = null;
+              let donorScore = -1;
+              existingMap.forEach((dData, dId) => {
+                if (dId === directId || matchedExistingIds.has(dId)) return;
+                if (dData.releaseMissing !== true) return;
+                const matchA = looseName && normHookKey(dData.assetName) === looseName;
+                const matchT = looseName && normHookKey(dData.title) === looseName;
+                if (matchA || matchT) {
+                  const sc = (matchA ? 2 : 1) + (hasCardMedia(dData) ? 10 : 0);
+                  if (sc > donorScore) {
+                    donorScore = sc;
+                    donorId = dId;
+                  }
+                }
+              });
+
               const needUpdate = existing.downloadUrl !== dlUrl
                 || Number(existing.sizeBytes || 0) !== sizeB
                 || existing.assetId !== aId
                 || existing.assetName !== aName
-                || existing.releaseMissing === true;
+                || existing.releaseMissing === true
+                || !!donorId;
 
               if (needUpdate) {
                 const patch = {
@@ -4487,6 +4518,23 @@
                   patch.releaseMissing = false;
                   patch.createdAt = serverTimestamp();
                 }
+                if (donorId) {
+                  const donor = existingMap.get(donorId);
+                  matchedExistingIds.add(donorId);
+                  ops.push({ type: 'delete', ref: doc(db, 'cards', donorId) });
+                  if (!existing.iconUrl && donor.iconUrl) patch.iconUrl = donor.iconUrl;
+                  if (!existing.thumbnailUrl && donor.thumbnailUrl) patch.thumbnailUrl = donor.thumbnailUrl;
+                  if ((!Array.isArray(existing.thumbnails) || !existing.thumbnails.length) && Array.isArray(donor.thumbnails) && donor.thumbnails.length) {
+                    patch.thumbnails = donor.thumbnails;
+                  }
+                  if (donor.title && (!existing.title || existing.title === existing.assetName)) {
+                    patch.title = donor.title;
+                  }
+                  if (donor.description && (!existing.description || /^Release\s+/i.test(String(existing.description)))) {
+                    patch.description = donor.description;
+                  }
+                  if (typeof donor.order === 'number') patch.order = donor.order;
+                }
                 ops.push({ type: 'update', ref: doc(db, 'cards', directId), data: patch });
                 updated++;
               }
@@ -4495,13 +4543,14 @@
             }
           }
 
-          // Pass 2: Adopt old card with matching filename (or create new card)
+          // Pass 2: Adopt old card with matching or normalized filename (or create new card)
           for (const entry of unmatchedAssets) {
             const asset = entry.asset;
             const tagText = entry.tagText;
             const aId = String(asset.id);
             const aName = String(asset.name || ('Release ' + aId));
             const normName = aName.trim().toLowerCase();
+            const looseName = normHookKey(aName);
             const dlUrl = asset.browser_download_url || '';
             const sizeB = Number(asset.size) || 0;
 
@@ -4512,10 +4561,13 @@
               const storedAssetName = String(data.assetName || '').trim().toLowerCase();
               const storedTitle = String(data.title || '').trim().toLowerCase();
               let score = -1;
-              if (storedAssetName && storedAssetName === normName) score = 2;
-              else if (storedTitle && storedTitle === normName) score = 1;
+              if (storedAssetName && storedAssetName === normName) score = 4;
+              else if (storedTitle && storedTitle === normName) score = 3;
+              else if (looseName && normHookKey(storedAssetName) === looseName) score = 2;
+              else if (looseName && normHookKey(storedTitle) === looseName) score = 1;
               if (score >= 0) {
                 if (data.releaseMissing || data.hidden) score += 10;
+                if (hasCardMedia(data)) score += 5;
                 if (score > bestScore) {
                   bestScore = score;
                   adoptId = id;
@@ -4590,6 +4642,7 @@
             const batch = writeBatch(db);
             ops.slice(i, i + CHUNK).forEach((op) => {
               if (op.type === 'set') batch.set(op.ref, op.data);
+              else if (op.type === 'delete') batch.delete(op.ref);
               else batch.update(op.ref, op.data);
             });
             await batch.commit();
@@ -4668,6 +4721,13 @@
             if (typeof data.order === 'number' && data.order > maxOrder) maxOrder = data.order;
           });
 
+          const normToolKey = (s) => String(s || '')
+            .trim()
+            .toLowerCase()
+            .replace(/\.html?$/i, '')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+
           const matchedIds = new Set();
           const unmatchedFiles = [];
           const ops = [];
@@ -4682,10 +4742,24 @@
           for (const f of foundFiles) {
             const directId = byRepoPath.get(f.path);
             const pagesUrl = pagesBase + encodePath(f.path);
+            const looseName = normToolKey(f.name);
+            const cleanName = f.name.replace(/\.html?$/i, '');
+
             if (directId && existingMap.has(directId) && !matchedIds.has(directId)) {
               matchedIds.add(directId);
               const ex = existingMap.get(directId);
-              if (ex.downloadUrl !== pagesUrl || Number(ex.sizeBytes || 0) !== f.size || ex.assetName !== f.name || ex.subFolder !== f.folder || ex.releaseMissing === true) {
+
+              // Merge & remove any duplicate releaseMissing card matching the same tool/game
+              let donorId = null;
+              existingMap.forEach((dData, dId) => {
+                if (dId === directId || matchedIds.has(dId) || donorId) return;
+                if (dData.releaseMissing !== true) return;
+                if (looseName && (normToolKey(dData.assetName) === looseName || normToolKey(dData.title) === looseName)) {
+                  donorId = dId;
+                }
+              });
+
+              if (ex.downloadUrl !== pagesUrl || Number(ex.sizeBytes || 0) !== f.size || ex.assetName !== f.name || ex.subFolder !== f.folder || ex.releaseMissing === true || !!donorId) {
                 const patch = {
                   downloadUrl: pagesUrl,
                   sizeBytes: f.size,
@@ -4698,6 +4772,22 @@
                   patch.releaseMissing = false;
                   patch.createdAt = serverTimestamp();
                 }
+                if (donorId) {
+                  const donor = existingMap.get(donorId);
+                  matchedIds.add(donorId);
+                  ops.push({ type: 'delete', ref: doc(db, 'cards', donorId) });
+                  if (!ex.iconUrl && donor.iconUrl) patch.iconUrl = donor.iconUrl;
+                  if (!ex.thumbnailUrl && donor.thumbnailUrl) patch.thumbnailUrl = donor.thumbnailUrl;
+                  if ((!Array.isArray(ex.thumbnails) || !ex.thumbnails.length) && Array.isArray(donor.thumbnails) && donor.thumbnails.length) {
+                    patch.thumbnails = donor.thumbnails;
+                  }
+                  if (donor.title && (!ex.title || ex.title === cleanName)) {
+                    patch.title = donor.title;
+                  }
+                  if (donor.description && (!ex.description || ex.description === (f.folder + ' \u00B7 ' + formatBytes(f.size)))) {
+                    patch.description = donor.description;
+                  }
+                }
                 ops.push({ type: 'update', ref: doc(db, 'cards', directId), data: patch });
                 updated++;
               }
@@ -4708,6 +4798,7 @@
 
           for (const f of unmatchedFiles) {
             const normName = f.name.trim().toLowerCase();
+            const looseName = normToolKey(f.name);
             const pagesUrl = pagesBase + encodePath(f.path);
             let adoptId = null;
             let bestScore = -1;
@@ -4716,8 +4807,10 @@
               const sAsset = String(data.assetName || '').trim().toLowerCase();
               const sTitle = String(data.title || '').trim().toLowerCase();
               let score = -1;
-              if (sAsset && sAsset === normName) score = 2;
-              else if (sTitle && sTitle === normName) score = 1;
+              if (sAsset && sAsset === normName) score = 4;
+              else if (sTitle && sTitle === normName) score = 3;
+              else if (looseName && normToolKey(sAsset) === looseName) score = 2;
+              else if (looseName && normToolKey(sTitle) === looseName) score = 1;
               if (score >= 0) {
                 if (data.releaseMissing || data.hidden) score += 10;
                 if (score > bestScore) { bestScore = score; adoptId = id; }
@@ -4793,6 +4886,7 @@
             const batch = writeBatch(db);
             ops.slice(i, i + CHUNK).forEach((op) => {
               if (op.type === 'set') batch.set(op.ref, op.data);
+              else if (op.type === 'delete') batch.delete(op.ref);
               else batch.update(op.ref, op.data);
             });
             await batch.commit();
