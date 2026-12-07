@@ -1,6 +1,6 @@
 /* Pikazoo Key Manager - Dedicated Service Worker
    Jab bhi keys.html update karo, VERSION badal do to app ko auto update notification mil jayegi. */
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 
 const SHELL_CACHE = 'pz-keys-shell-' + VERSION;
 const LIB_CACHE = 'pz-keys-lib-v1';

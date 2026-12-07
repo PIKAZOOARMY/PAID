@@ -12,8 +12,54 @@
     <link rel="icon" type="image/png" href="./icons/key-icon1.png">
     <link rel="apple-touch-icon" href="./icons/key-icon1.png">
     <title>PIKAZOO KEY MANAGER</title>
+    <script>
+    (function () {
+      var KEY = 'pz_safe_insets_v1';
+      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      var probe = null;
+      function readSaved() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+      function writeSaved(t, b) { try { localStorage.setItem(KEY, JSON.stringify({ top: t, bottom: b })); } catch (e) {} }
+      if (isStandalone) {
+        var pre = readSaved();
+        if (pre && pre.top > 0) document.documentElement.style.setProperty('--key-safe-top', pre.top + 'px');
+        if (pre && pre.bottom > 0) document.documentElement.style.setProperty('--key-safe-bottom', pre.bottom + 'px');
+      }
+      function measureEnv() {
+        if (!document.body) return { top: 0, bottom: 0 };
+        if (!probe) {
+          probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
+          document.body.appendChild(probe);
+        }
+        var cs = window.getComputedStyle(probe);
+        return { top: Math.round(parseFloat(cs.paddingTop) || 0), bottom: Math.round(parseFloat(cs.paddingBottom) || 0) };
+      }
+      function applyKeySafe() {
+        var root = document.documentElement;
+        var env = measureEnv();
+        var saved = readSaved();
+        if (env.top > 0 || env.bottom > 0) {
+          writeSaved(env.top > 0 ? env.top : (saved && saved.top ? saved.top : 0), env.bottom > 0 ? env.bottom : (saved && saved.bottom ? saved.bottom : 0));
+        }
+        if (env.top > 0) root.style.removeProperty('--key-safe-top');
+        else if (isStandalone) {
+          var fbTop = (saved && saved.top > 0) ? saved.top : ((window.screen && Math.abs(window.screen.height - window.innerHeight) < 40) ? 34 : 0);
+          if (fbTop > 0) root.style.setProperty('--key-safe-top', fbTop + 'px');
+        }
+        if (env.bottom > 0) root.style.removeProperty('--key-safe-bottom');
+        else if (isStandalone && saved && saved.bottom > 0) root.style.setProperty('--key-safe-bottom', saved.bottom + 'px');
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyKeySafe);
+      else applyKeySafe();
+      window.addEventListener('load', function () { applyKeySafe(); setTimeout(applyKeySafe, 250); });
+      window.addEventListener('resize', applyKeySafe);
+      window.addEventListener('pageshow', applyKeySafe);
+    })();
+    </script>
     <style>
         :root {
+            --key-safe-top: env(safe-area-inset-top, 0px);
+            --key-safe-bottom: env(safe-area-inset-bottom, 0px);
             /* ---- 3-color palette: light pink / light cyan / light orange ---- */
             --pink: #FFD6E8;
             --pink-deep: #F472B6;
@@ -606,13 +652,13 @@
         /* --- Phone-sized screens (Android/iOS) --- */
         @media (max-width: 480px) {
             :root {
-                padding-top: env(safe-area-inset-top, 0px);
-                padding-bottom: env(safe-area-inset-bottom, 0px);
+                padding-top: var(--key-safe-top);
+                padding-bottom: var(--key-safe-bottom);
             }
 
             header {
                 padding: 0.9rem 1rem;
-                padding-top: calc(0.9rem + env(safe-area-inset-top, 0px));
+                padding-top: calc(0.9rem + var(--key-safe-top));
             }
             .logo-area { font-size: 1rem; gap: 8px; }
             .logo-area svg { width: 18px; height: 18px; flex-shrink: 0; }
