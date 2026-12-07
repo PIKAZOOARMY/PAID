@@ -1,11 +1,12 @@
 /* Pikazoo Premium - Service Worker
    IMPORTANT: Jab bhi index.html ya koi file update karo, neeche VERSION ka number badal do.
    Phir sab members ko "Update available" notification aa jayegi aur app khud refresh hogi. */
-const VERSION = 'v1.1.4';
+const VERSION = 'v1.1.5';
 
 const SHELL_CACHE = 'pz-shell-' + VERSION;
 const IMG_CACHE = 'pz-img-v2';      // images har update ke baad bhi save rehti hain
 const LIB_CACHE = 'pz-lib-v1';      // firebase js + fonts
+const TOOLS_CACHE = 'pz-tools-v1';  // played HTML Tools & Games offline cache
 const SHELL = ['./index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 const MAX_IMAGES = 400;
 
@@ -15,7 +16,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    const keep = [SHELL_CACHE, IMG_CACHE, LIB_CACHE, 'pz-media-v1'];
+    const keep = [SHELL_CACHE, IMG_CACHE, LIB_CACHE, TOOLS_CACHE, 'pz-media-v1'];
     const keys = await caches.keys();
     await Promise.all(
       keys
@@ -109,6 +110,12 @@ self.addEventListener('fetch', (e) => {
   // Images / thumbnails / icons: ek dafa download, phir cache se (data bachat)
   if (req.destination === 'image') {
     e.respondWith(cacheFirst(req, IMG_CACHE, MAX_IMAGES));
+    return;
+  }
+
+  // Tools & Games HTML files: separate persistent cache
+  if (url.origin === self.location.origin && /\/(Games|Tools)\/.+\.html?$/i.test(url.pathname)) {
+    e.respondWith(staleWhileRevalidate(req, TOOLS_CACHE));
     return;
   }
 
