@@ -2591,31 +2591,37 @@
     }
     .btn-orange.locked { opacity: 0.55; filter: grayscale(0.35); box-shadow: none; }
 
-    /* CARD PREVIEW MODAL (FULL-SCREEN SHARED ELEMENT TRANSITION) */
+    /* CARD PREVIEW MODAL (CENTERED POPUP + BLUR + SHARED ELEMENT TRANSITION) */
     #cardModal {
-      padding: 0;
+      padding: 20px;
       background: rgba(18, 28, 36, 0);
-      transition: background-color 0.34s var(--ease-slow);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+      transition: background-color 0.34s var(--ease-slow), backdrop-filter 0.34s var(--ease-slow), -webkit-backdrop-filter 0.34s var(--ease-slow);
     }
     #cardModal.show {
       opacity: 1;
-      background: rgba(18, 28, 36, 0.42);
+      background: rgba(18, 28, 36, 0.44);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
     }
     #cardModal.is-closing {
       pointer-events: none;
       background: rgba(18, 28, 36, 0);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
     }
     #cardModalCard {
-      width: 100%;
-      height: 100%;
-      max-height: 100%;
-      border-radius: 0;
-      border: 0;
-      box-shadow: none;
+      width: min(410px, 100%);
+      height: auto;
+      max-height: 88%;
+      border-radius: 32px;
+      border: 1px solid rgba(255, 224, 237, 0.8);
+      box-shadow: 0 24px 60px rgba(18, 28, 36, 0.28);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      padding: 18px;
       transform: none;
       transition: none;
       transform-origin: top left;
@@ -2626,8 +2632,8 @@
     }
     #cardModalCard .card-modal-close {
       position: absolute;
-      top: calc(14px + var(--safe-top));
-      right: 16px;
+      top: 14px;
+      right: 14px;
       z-index: 5;
       background: linear-gradient(145deg, rgba(221, 241, 242, 0.92), rgba(246, 221, 232, 0.92));
       transition: transform 0.18s var(--ease-pop), opacity 0.2s ease;
@@ -6487,6 +6493,7 @@
 
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var toRect = cardModalCard ? cardModalCard.getBoundingClientRect() : null;
+        if (cardModalCard && toRect) cardModalCard._restRect = toRect;
 
         if (!reduced && cardModalCard && fromRect.width > 0 && fromRect.height > 0 && toRect && toRect.width > 0 && toRect.height > 0) {
           var s = fromRect.width / toRect.width;
@@ -6505,8 +6512,8 @@
 
           cardModalCard.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.38s cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
           cardModalCard.style.transform = 'translate3d(0px,0px,0px) scale(1)';
-          cardModalCard.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
-          cardModalCard.style.webkitClipPath = 'inset(0px 0px 0px 0px round 0px)';
+          cardModalCard.style.clipPath = 'inset(0px 0px 0px 0px round 32px)';
+          cardModalCard.style.webkitClipPath = 'inset(0px 0px 0px 0px round 32px)';
 
           cardAnimTimer = setTimeout(function () {
             cardAnimTimer = null;
@@ -6523,6 +6530,7 @@
         restoreSourceCardVisibility();
         activeSourceCard = null;
         activeSourceCardId = '';
+        if (cardModalCard) cardModalCard._restRect = null;
         resetCardModalInline();
         cardModal.classList.remove('show', 'is-closing');
         cardModal.setAttribute('aria-hidden', 'true');
@@ -6538,6 +6546,7 @@
           }
           return;
         }
+        var wasAnimating = !!cardAnimTimer;
         if (cardAnimTimer) { clearTimeout(cardAnimTimer); cardAnimTimer = null; }
 
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6560,7 +6569,8 @@
         var scrollEl = cardModal.querySelector('.card-modal-scroll');
         if (scrollEl) scrollEl.scrollTop = 0;
 
-        var toRect = cardModal.getBoundingClientRect();
+        var toRect = (wasAnimating && cardModalCard._restRect) ? cardModalCard._restRect : cardModalCard.getBoundingClientRect();
+        var stageRect = cardModal.getBoundingClientRect();
         var targetRect = targetCard ? targetCard.getBoundingClientRect() : null;
         var canShrinkBack = !!(
           targetCard &&
@@ -6569,8 +6579,8 @@
           targetRect.height > 0 &&
           toRect.width > 0 &&
           toRect.height > 0 &&
-          targetRect.bottom > toRect.top - 100 &&
-          targetRect.top < toRect.bottom + 100
+          targetRect.bottom > stageRect.top - 100 &&
+          targetRect.top < stageRect.bottom + 100
         );
 
         if (!canShrinkBack) {
@@ -6590,13 +6600,14 @@
         if (!cardModalCard.style.clipPath) {
           cardModalCard.style.transition = 'none';
           cardModalCard.style.transform = 'translate3d(0px,0px,0px) scale(1)';
-          cardModalCard.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
-          cardModalCard.style.webkitClipPath = 'inset(0px 0px 0px 0px round 0px)';
+          cardModalCard.style.clipPath = 'inset(0px 0px 0px 0px round 32px)';
+          cardModalCard.style.webkitClipPath = 'inset(0px 0px 0px 0px round 32px)';
           void cardModalCard.offsetWidth;
         }
 
         cardModal.classList.add('is-closing');
         cardModalCard.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+        void cardModalCard.offsetWidth;
         cardModalCard.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + s + ')';
         cardModalCard.style.clipPath = endClip;
         cardModalCard.style.webkitClipPath = endClip;
@@ -10653,11 +10664,7 @@
       return;
     }
     if (scrHome && scrHome.classList.contains('is-active')) {
-      if (document.querySelector('#cardModal.show:not(.is-closing)')) {
-        setThemeColor('#E6F4F5');
-        return;
-      }
-      var hasOverlay = (drawerEl && drawerEl.classList.contains('open')) || document.querySelector('.modal.show:not(#cardModal)');
+      var hasOverlay = (drawerEl && drawerEl.classList.contains('open')) || document.querySelector('.modal.show:not(.is-closing)');
       setThemeColor(hasOverlay ? '#8A99A1' : '#DCEEF0');
       return;
     }
