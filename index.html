@@ -28,7 +28,9 @@
       try { localStorage.setItem(KEY, JSON.stringify({ top: t, bottom: b })); } catch (e) {}
     }
 
-    if (isStandalone) {
+    var isTrueEdgeToEdge = !!(window.screen && Math.abs(window.screen.height - window.innerHeight) <= 12);
+
+    if (isStandalone && isTrueEdgeToEdge) {
       var pre = readSaved();
       if (pre && pre.top > 0) document.documentElement.style.setProperty('--safe-top', pre.top + 'px');
       if (pre && pre.bottom > 0) document.documentElement.style.setProperty('--safe-bottom', pre.bottom + 'px');
@@ -54,6 +56,7 @@
       var saved = readSaved();
       var topVal = env.top;
       var botVal = env.bottom;
+      var edgeNow = !!(window.screen && Math.abs(window.screen.height - window.innerHeight) <= 12);
 
       if (topVal > 0 || botVal > 0) {
         writeSaved(
@@ -64,15 +67,19 @@
 
       if (topVal > 0) {
         root.style.removeProperty('--safe-top');
-      } else if (isStandalone) {
-        var fbTop = (saved && saved.top > 0) ? saved.top : ((window.screen && Math.abs(window.screen.height - window.innerHeight) < 40) ? 34 : 0);
-        if (fbTop > 0) root.style.setProperty('--safe-top', fbTop + 'px');
+      } else if (isStandalone && edgeNow) {
+        var fbTop = (saved && saved.top > 0) ? saved.top : 34;
+        root.style.setProperty('--safe-top', fbTop + 'px');
+      } else {
+        root.style.setProperty('--safe-top', '0px');
       }
 
       if (botVal > 0) {
         root.style.removeProperty('--safe-bottom');
-      } else if (isStandalone && saved && saved.bottom > 0) {
+      } else if (isStandalone && edgeNow && saved && saved.bottom > 0) {
         root.style.setProperty('--safe-bottom', saved.bottom + 'px');
+      } else {
+        root.style.removeProperty('--safe-bottom');
       }
     }
 
@@ -1140,7 +1147,7 @@
       z-index: 5;
       flex: 0 0 auto;
       width: 100%;
-      padding-bottom: 12px;
+      padding-bottom: 8px;
     }
 
     /* Zero-blur static radial gradients = 0 GPU overdraw */
@@ -1182,7 +1189,7 @@
       gap: 12px;
       max-width: 1120px;
       margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) 16px 0;
+      padding: calc(6px + var(--safe-top)) 16px 0;
     }
 
     .island {
@@ -1262,7 +1269,7 @@
     /* TABS */
     .tabs-wrap {
       max-width: 1120px;
-      margin: 20px auto 0;
+      margin: 12px auto 0;
       padding: 0 16px;
       display: flex;
       justify-content: center;
@@ -4452,14 +4459,33 @@
             .trim()
             .toLowerCase()
             .replace(/\.[a-z0-9]{1,8}$/i, '')
-            .replace(/(^|[^a-z0-9])v?\d+(?:\.\d+)+(?=[^a-z0-9]|$)/g, ' ')
+            .replace(/(^|[^a-z0-9])(?:a|v)\d+(?:[._-]\d+)*(?=[^a-z0-9]|$)/g, ' ')
+            .replace(/(^|[^a-z0-9])\d+(?:[._-]\d+)+(?=[^a-z0-9]|$)/g, ' ')
             .replace(/[^a-z0-9]+/g, ' ')
             .trim();
+          const hookTokens = (s) => normHookKey(s).split(/\s+/).filter((w) => w.length >= 2);
+          const hookTokenScore = (a, b) => {
+            const ta = hookTokens(a);
+            const tb = hookTokens(b);
+            if (!ta.length || !tb.length) return 0;
+            const setB = new Set(tb);
+            let common = 0;
+            ta.forEach((w) => { if (setB.has(w)) common++; });
+            return common / Math.max(ta.length, tb.length);
+          };
           const hasCardMedia = (d) => !!(
             d && (d.iconUrl || d.thumbnailUrl || (Array.isArray(d.thumbnails) && d.thumbnails.length))
           );
+          const hasCustomDetails = (d) => !!(
+            d && (
+              hasCardMedia(d) ||
+              (d.title && d.assetName && d.title !== d.assetName) ||
+              (d.description && !/^Release\s+/i.test(String(d.description)))
+            )
+          );
 
           const matchedExistingIds = new Set();
+          const directMatches = [];
           const unmatchedAssets = [];
           const ops = [];
           let added = 0;
@@ -4467,83 +4493,105 @@
           let hiddenCount = 0;
           let nextOrder = maxOrder + 1;
 
-          // Pass 1: Match by exact assetId
+          // Pass 1A: Mark all exact assetId matches first
           for (const entry of allAssets) {
             const asset = entry.asset;
+            const aId = String(asset.id);
+            const directId = existingMap.has('hook_' + aId) ? ('hook_' + aId) : byAssetId.get(aId);
+            if (directId && existingMap.has(directId) && !matchedExistingIds.has(directId)) {
+              matchedExistingIds.add(directId);
+              directMatches.push({ entry, directId });
+            } else {
+              unmatchedAssets.push(entry);
+            }
+          }
+
+          // Pass 1B: Update direct matches & rescue icons/thumbnails/titles/descriptions from any orphaned card
+          for (const { entry, directId } of directMatches) {
+            const asset = entry.asset;
+            const tagText = entry.tagText;
             const aId = String(asset.id);
             const aName = String(asset.name || ('Release ' + aId));
             const dlUrl = asset.browser_download_url || '';
             const sizeB = Number(asset.size) || 0;
-            const directId = existingMap.has('hook_' + aId) ? ('hook_' + aId) : byAssetId.get(aId);
+            const existing = existingMap.get(directId);
+            const looseName = normHookKey(aName);
 
-            if (directId && existingMap.has(directId) && !matchedExistingIds.has(directId)) {
-              matchedExistingIds.add(directId);
-              const existing = existingMap.get(directId);
-              const looseName = normHookKey(aName);
+            let donorId = null;
+            let donorScore = -1;
+            const needsDetails = !hasCardMedia(existing) || !existing.title || existing.title === existing.assetName || !existing.description || /^Release\s+/i.test(String(existing.description));
 
-              // Rescue media/title from any duplicate releaseMissing card
-              let donorId = null;
-              let donorScore = -1;
+            if (needsDetails) {
               existingMap.forEach((dData, dId) => {
                 if (dId === directId || matchedExistingIds.has(dId)) return;
-                if (dData.releaseMissing !== true) return;
+                if (dData.releaseMissing !== true && !dData.hidden) return;
+                if (!hasCustomDetails(dData)) return;
                 const matchA = looseName && normHookKey(dData.assetName) === looseName;
                 const matchT = looseName && normHookKey(dData.title) === looseName;
-                if (matchA || matchT) {
-                  const sc = (matchA ? 2 : 1) + (hasCardMedia(dData) ? 10 : 0);
+                const simA = hookTokenScore(aName, dData.assetName);
+                const simT = hookTokenScore(aName, dData.title);
+                const bestSim = Math.max(simA, simT);
+                let sc = -1;
+                if (matchA) sc = 30;
+                else if (matchT) sc = 25;
+                else if (bestSim >= 0.45) sc = Math.round(bestSim * 20);
+                if (sc >= 0) {
+                  if (hasCardMedia(dData)) sc += 20;
                   if (sc > donorScore) {
                     donorScore = sc;
                     donorId = dId;
                   }
                 }
               });
+            }
 
-              const needUpdate = existing.downloadUrl !== dlUrl
-                || Number(existing.sizeBytes || 0) !== sizeB
-                || existing.assetId !== aId
-                || existing.assetName !== aName
-                || existing.releaseMissing === true
-                || !!donorId;
+            const needUpdate = existing.downloadUrl !== dlUrl
+              || Number(existing.sizeBytes || 0) !== sizeB
+              || existing.assetId !== aId
+              || existing.assetName !== aName
+              || existing.releaseMissing === true
+              || !!donorId;
 
-              if (needUpdate) {
-                const patch = {
-                  assetId: aId,
-                  assetName: aName,
-                  downloadUrl: dlUrl,
-                  sizeBytes: sizeB,
-                  updatedAt: serverTimestamp()
-                };
-                if (existing.releaseMissing === true) {
-                  patch.hidden = false;
-                  patch.releaseMissing = false;
-                  patch.createdAt = serverTimestamp();
-                }
-                if (donorId) {
-                  const donor = existingMap.get(donorId);
-                  matchedExistingIds.add(donorId);
-                  ops.push({ type: 'delete', ref: doc(db, 'cards', donorId) });
-                  if (!existing.iconUrl && donor.iconUrl) patch.iconUrl = donor.iconUrl;
-                  if (!existing.thumbnailUrl && donor.thumbnailUrl) patch.thumbnailUrl = donor.thumbnailUrl;
-                  if ((!Array.isArray(existing.thumbnails) || !existing.thumbnails.length) && Array.isArray(donor.thumbnails) && donor.thumbnails.length) {
-                    patch.thumbnails = donor.thumbnails;
-                  }
-                  if (donor.title && (!existing.title || existing.title === existing.assetName)) {
-                    patch.title = donor.title;
-                  }
-                  if (donor.description && (!existing.description || /^Release\s+/i.test(String(existing.description)))) {
-                    patch.description = donor.description;
-                  }
-                  if (typeof donor.order === 'number') patch.order = donor.order;
-                }
-                ops.push({ type: 'update', ref: doc(db, 'cards', directId), data: patch });
-                updated++;
+            if (needUpdate) {
+              const patch = {
+                assetId: aId,
+                assetName: aName,
+                downloadUrl: dlUrl,
+                sizeBytes: sizeB,
+                updatedAt: serverTimestamp()
+              };
+              if (existing.releaseMissing === true) {
+                patch.hidden = false;
+                patch.releaseMissing = false;
+                if (!existing.createdAt) patch.createdAt = serverTimestamp();
               }
-            } else {
-              unmatchedAssets.push(entry);
+              if (!existing.description || /^Release\s+/i.test(String(existing.description))) {
+                const sizeLabel = formatBytes(sizeB);
+                patch.description = sizeLabel ? (tagText + ' \u00B7 ' + sizeLabel) : tagText;
+              }
+              if (donorId) {
+                const donor = existingMap.get(donorId);
+                matchedExistingIds.add(donorId);
+                ops.push({ type: 'delete', ref: doc(db, 'cards', donorId) });
+                if (!existing.iconUrl && donor.iconUrl) patch.iconUrl = donor.iconUrl;
+                if (!existing.thumbnailUrl && donor.thumbnailUrl) patch.thumbnailUrl = donor.thumbnailUrl;
+                if ((!Array.isArray(existing.thumbnails) || !existing.thumbnails.length) && Array.isArray(donor.thumbnails) && donor.thumbnails.length) {
+                  patch.thumbnails = donor.thumbnails;
+                }
+                if (donor.title && (!existing.title || existing.title === existing.assetName)) {
+                  patch.title = donor.title;
+                }
+                if (donor.description && (!existing.description || /^Release\s+/i.test(String(existing.description)))) {
+                  patch.description = donor.description;
+                }
+                if (typeof donor.order === 'number') patch.order = donor.order;
+              }
+              ops.push({ type: 'update', ref: doc(db, 'cards', directId), data: patch });
+              updated++;
             }
           }
 
-          // Pass 2: Adopt old card with matching or normalized filename (or create new card)
+          // Pass 2: Adopt old card by name or token similarity (preserving icons, thumbnails, title & description)
           for (const entry of unmatchedAssets) {
             const asset = entry.asset;
             const tagText = entry.tagText;
@@ -4560,14 +4608,17 @@
               if (matchedExistingIds.has(id)) return;
               const storedAssetName = String(data.assetName || '').trim().toLowerCase();
               const storedTitle = String(data.title || '').trim().toLowerCase();
+              const simBest = Math.max(hookTokenScore(aName, data.assetName), hookTokenScore(aName, data.title));
               let score = -1;
-              if (storedAssetName && storedAssetName === normName) score = 4;
-              else if (storedTitle && storedTitle === normName) score = 3;
-              else if (looseName && normHookKey(storedAssetName) === looseName) score = 2;
-              else if (looseName && normHookKey(storedTitle) === looseName) score = 1;
+              if (storedAssetName && storedAssetName === normName) score = 40;
+              else if (storedTitle && storedTitle === normName) score = 35;
+              else if (looseName && normHookKey(storedAssetName) === looseName) score = 30;
+              else if (looseName && normHookKey(storedTitle) === looseName) score = 25;
+              else if (simBest >= 0.45) score = Math.round(simBest * 20);
               if (score >= 0) {
                 if (data.releaseMissing || data.hidden) score += 10;
-                if (hasCardMedia(data)) score += 5;
+                if (hasCustomDetails(data)) score += 15;
+                if (hasCardMedia(data)) score += 10;
                 if (score > bestScore) {
                   bestScore = score;
                   adoptId = id;
@@ -4577,19 +4628,25 @@
 
             if (adoptId) {
               matchedExistingIds.add(adoptId);
+              const adopted = existingMap.get(adoptId);
+              const adoptPatch = {
+                assetId: aId,
+                assetName: aName,
+                downloadUrl: dlUrl,
+                sizeBytes: sizeB,
+                hidden: false,
+                releaseMissing: false,
+                updatedAt: serverTimestamp()
+              };
+              if (!adopted.createdAt) adoptPatch.createdAt = serverTimestamp();
+              if (!adopted.description || /^Release\s+/i.test(String(adopted.description))) {
+                const sizeLabel = formatBytes(sizeB);
+                adoptPatch.description = sizeLabel ? (tagText + ' \u00B7 ' + sizeLabel) : tagText;
+              }
               ops.push({
                 type: 'update',
                 ref: doc(db, 'cards', adoptId),
-                data: {
-                  assetId: aId,
-                  assetName: aName,
-                  downloadUrl: dlUrl,
-                  sizeBytes: sizeB,
-                  hidden: false,
-                  releaseMissing: false,
-                  createdAt: serverTimestamp(),
-                  updatedAt: serverTimestamp()
-                }
+                data: adoptPatch
               });
               updated++;
             } else {
