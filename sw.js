@@ -1,7 +1,7 @@
 /* Pikazoo Premium - Service Worker
    IMPORTANT: Jab bhi index.html ya koi file update karo, neeche VERSION ka number badal do.
    Phir sab members ko "Update available" notification aa jayegi aur app khud refresh hogi. */
-const VERSION = 'v1.1.7';
+const VERSION = 'v1.1.8';
 
 const SHELL_CACHE = 'pz-shell-' + VERSION;
 const IMG_CACHE = 'pz-img-v2';      // images har update ke baad bhi save rehti hain
@@ -54,11 +54,11 @@ async function cacheFirst(req, cacheName, limit) {
 
 async function staleWhileRevalidate(req, cacheName) {
   const c = await caches.open(cacheName);
-  const hit = await c.match(req);
+  const hit = (await c.match(req, { ignoreVary: true })) || (await c.match(req.url, { ignoreVary: true }));
   const net = fetch(req).then((res) => {
     if (cacheable(res)) c.put(req, res.clone()).catch(() => {});
     return res;
-  }).catch(() => hit);
+  }).catch(() => hit || new Response('Offline', { status: 503, statusText: 'Offline' }));
   return hit || net;
 }
 

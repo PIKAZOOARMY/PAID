@@ -1127,10 +1127,20 @@
     ============================ */
     #screen-home {
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
       color: var(--st-text);
       background: var(--st-bg);
       font-weight: 700;
       letter-spacing: -0.012em;
+    }
+
+    .home-nav-sticky {
+      position: relative;
+      z-index: 5;
+      flex: 0 0 auto;
+      width: 100%;
+      padding-bottom: 12px;
     }
 
     /* Zero-blur static radial gradients = 0 GPU overdraw */
@@ -1151,8 +1161,9 @@
     .home-scroll {
       position: relative;
       z-index: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       width: 100%;
-      height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
@@ -1303,7 +1314,7 @@
     .store-main {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 16px 12px;
+      padding: 8px 16px 12px;
     }
     .panel { display: none; }
     .panel.active { display: block; }
@@ -1872,7 +1883,9 @@
       transform: translate3d(-104%, 0, 0);
       transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
       overflow-y: auto;
-      overscroll-behavior: contain;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      overscroll-behavior-x: contain;
       touch-action: pan-y;
     }
     .drawer > * { flex-shrink: 0; }
@@ -2578,18 +2591,49 @@
     }
     .btn-orange.locked { opacity: 0.55; filter: grayscale(0.35); box-shadow: none; }
 
-    /* CARD PREVIEW MODAL */
+    /* CARD PREVIEW MODAL (FULL-SCREEN SHARED ELEMENT TRANSITION) */
+    #cardModal {
+      padding: 0;
+      background: rgba(18, 28, 36, 0);
+      transition: background-color 0.34s var(--ease-slow);
+    }
+    #cardModal.show {
+      opacity: 1;
+      background: rgba(18, 28, 36, 0.42);
+    }
+    #cardModal.is-closing {
+      pointer-events: none;
+      background: rgba(18, 28, 36, 0);
+    }
     #cardModalCard {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: 18px;
+      padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      transform: none;
+      transition: none;
+      transform-origin: top left;
+      will-change: transform, clip-path;
+    }
+    #cardModal.show #cardModalCard {
+      transform: none;
     }
     #cardModalCard .card-modal-close {
       position: absolute;
-      top: 14px;
-      right: 14px;
+      top: calc(14px + var(--safe-top));
+      right: 16px;
       z-index: 5;
+      background: linear-gradient(145deg, rgba(221, 241, 242, 0.92), rgba(246, 221, 232, 0.92));
+      transition: transform 0.18s var(--ease-pop), opacity 0.2s ease;
+    }
+    #cardModal.is-closing #cardModalCard .card-modal-close {
+      opacity: 0;
     }
     .card-modal-scroll {
       min-height: 0;
@@ -3158,8 +3202,8 @@
       <section id="screen-home" class="screen screen-home" aria-label="Home">
         <div class="bg" aria-hidden="true"></div>
 
-        <!-- SCROLLABLE CONTENT LAYER -->
-        <div class="home-scroll" id="homeScroll">
+        <!-- FIXED TOP NAVIGATION (Header + Category Tabs) -->
+        <div class="home-nav-sticky">
           <header class="topbar">
             <div class="island">
               <div class="logo">
@@ -3185,7 +3229,10 @@
               <button class="tab" type="button" data-tab="tools" role="tab" aria-selected="false">Tools &amp; Games</button>
             </nav>
           </div>
+        </div>
 
+        <!-- SCROLLABLE CONTENT LAYER -->
+        <div class="home-scroll" id="homeScroll">
           <div class="store-main" id="storeMain">
             <section class="panel active" id="hook" role="tabpanel"><div class="grid"></div></section>
             <section class="panel" id="file" role="tabpanel"><div class="grid"></div></section>
@@ -3317,6 +3364,8 @@
             </span>
             <svg class="di-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
           </button>
+
+          <button class="drawer-item settings-item owner-only" id="btnSettingsMenu" type="button">
             <span class="di-icon">
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"/>
@@ -3587,6 +3636,29 @@
       </section>
 
     </main>
+  </div>
+
+  <div id="offlineGate" class="pz-offline-gate" role="region" aria-label="Offline Tools and Games" aria-hidden="true">
+    <div class="pz-off-top">
+      <div class="pz-off-notice-row">
+        <span class="pz-off-dot" aria-hidden="true"></span>
+        <p class="pz-off-notice-text">No internet connection, you can use offline Tools &amp; Games category</p>
+        <button id="offRetryBtn" class="pz-off-retry" type="button">Retry</button>
+      </div>
+      <div class="pz-off-head-title">Tools &amp; Games (Offline Cached)</div>
+    </div>
+    <div class="pz-off-scroll">
+      <div class="grid" id="offlineToolsGrid"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN HTML TOOL/GAME PLAYER (Top-level in body so never blocked by hidden screens) -->
+  <div class="html-player" id="htmlPlayerModal" role="dialog" aria-modal="true" aria-labelledby="htmlPlayerTitle" aria-hidden="true">
+    <button class="html-player-close" id="htmlPlayerClose" type="button" aria-label="Exit full screen">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span id="htmlPlayerTitle" hidden>Tool Player</span>
+    <iframe id="htmlPlayerFrame" src="about:blank" title="Tools & Games Player" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
 
   <script type="module">
@@ -4132,6 +4204,7 @@
         return art;
       }
       window.pikazooBuildCardElement = buildCardElement;
+      window.dispatchEvent(new Event('pikazoo-builder-ready'));
 
       function renderCategoryGrid(cat, items, isGuest) {
         const grid = document.querySelector('#' + cat + ' .grid');
@@ -5865,6 +5938,7 @@
       var btnSignup       = $('#btnSignup');
 
       var cardModal       = $('#cardModal');
+      var cardModalCard   = $('#cardModalCard');
       var cardModalImg    = $('#cardModalImg');
       var cardModalTitle  = $('#cardModalTitle');
       var cardModalSub    = $('#cardModalSub');
@@ -6161,7 +6235,7 @@
         if (typeof closeUploadModal === 'function') closeUploadModal(true);
         if (typeof closeOwnerEdit === 'function') closeOwnerEdit();
         if (typeof closeOwnerAction === 'function') closeOwnerAction();
-        closeCardModal();
+        closeCardModal(true);
         closeLogoutModal();
         closeDrawer();
         if (e && e.detail && e.detail.reason === 'other-device') return;
@@ -6278,8 +6352,40 @@
         }
       });
 
-      /* CARD PREVIEW MODAL (Fixed for Guest + Logged-in modes) */
+      /* CARD PREVIEW MODAL (Shared Element FLIP Transition) */
+      var activeSourceCard = null;
+      var activeSourceCardId = '';
+      var cardAnimTimer = null;
+
+      function resetCardModalInline() {
+        if (!cardModalCard) return;
+        cardModalCard.style.transition = '';
+        cardModalCard.style.transform = '';
+        cardModalCard.style.clipPath = '';
+        cardModalCard.style.webkitClipPath = '';
+      }
+
+      function restoreSourceCardVisibility() {
+        if (activeSourceCard) {
+          activeSourceCard.style.opacity = '';
+        }
+        if (activeSourceCardId) {
+          var matches = $$('#storeMain .card');
+          for (var i = 0; i < matches.length; i++) {
+            if (matches[i].dataset.id === activeSourceCardId) {
+              matches[i].style.opacity = '';
+            }
+          }
+        }
+      }
+
       function openCardModal(card) {
+        if (cardAnimTimer) { clearTimeout(cardAnimTimer); cardAnimTimer = null; }
+        restoreSourceCardVisibility();
+        activeSourceCard = card;
+        activeSourceCardId = (card && card.dataset && card.dataset.id) ? card.dataset.id : '';
+        var fromRect = card.getBoundingClientRect();
+
         var imgs  = card.querySelectorAll('.thumb .thumb-slide-img, .thumb img');
         var img   = imgs.length ? imgs[imgs.length - 1] : null;
         var title = card.querySelector('.card-title');
@@ -6364,17 +6470,141 @@
           cardModalDl.textContent = isToolHtml ? 'Play Now' : ((kind === 'link' || kind === 'youtube') ? 'Open Link' : 'Download Pack');
           cardModalDl.style.display = (!isGuest && (isToolHtml || href !== '#')) ? '' : 'none';
         }
+        var scrollEl = cardModal.querySelector('.card-modal-scroll');
+        if (scrollEl) scrollEl.scrollTop = 0;
+
+        cardModal.classList.remove('is-closing');
+        if (cardModalCard) {
+          cardModalCard.style.transition = 'none';
+          cardModalCard.style.transform = '';
+          cardModalCard.style.clipPath = '';
+          cardModalCard.style.webkitClipPath = '';
+        }
+        var wasShown = cardModal.classList.contains('show');
         cardModal.classList.add('show');
         cardModal.setAttribute('aria-hidden', 'false');
-        lockScroll();
+        if (!wasShown) lockScroll();
+
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var toRect = cardModalCard ? cardModalCard.getBoundingClientRect() : null;
+
+        if (!reduced && cardModalCard && fromRect.width > 0 && fromRect.height > 0 && toRect && toRect.width > 0 && toRect.height > 0) {
+          var s = fromRect.width / toRect.width;
+          var dx = fromRect.left - toRect.left;
+          var dy = fromRect.top - toRect.top;
+          var visibleH = fromRect.height / s;
+          var bottomClip = Math.max(0, toRect.height - visibleH);
+          var rad = Math.round((28 / s) * 10) / 10;
+          var startClip = 'inset(0px 0px ' + bottomClip + 'px 0px round ' + rad + 'px)';
+
+          card.style.opacity = '0';
+          cardModalCard.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + s + ')';
+          cardModalCard.style.clipPath = startClip;
+          cardModalCard.style.webkitClipPath = startClip;
+          void cardModalCard.offsetWidth;
+
+          cardModalCard.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.38s cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+          cardModalCard.style.transform = 'translate3d(0px,0px,0px) scale(1)';
+          cardModalCard.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+          cardModalCard.style.webkitClipPath = 'inset(0px 0px 0px 0px round 0px)';
+
+          cardAnimTimer = setTimeout(function () {
+            cardAnimTimer = null;
+            resetCardModalInline();
+          }, 400);
+        } else {
+          resetCardModalInline();
+        }
       }
-      function closeCardModal() {
-        if (!cardModal.classList.contains('show')) return;
+
+      function finishCloseCardModal() {
         var modalThumbBox = cardModal.querySelector('.card-modal-thumb');
         if (modalThumbBox) modalThumbBox._thumbs = null;
-        cardModal.classList.remove('show');
+        restoreSourceCardVisibility();
+        activeSourceCard = null;
+        activeSourceCardId = '';
+        resetCardModalInline();
+        cardModal.classList.remove('show', 'is-closing');
         cardModal.setAttribute('aria-hidden', 'true');
         unlockScroll();
+      }
+
+      function closeCardModal(instant) {
+        if (!cardModal.classList.contains('show')) return;
+        if (cardModal.classList.contains('is-closing')) {
+          if (instant === true) {
+            if (cardAnimTimer) { clearTimeout(cardAnimTimer); cardAnimTimer = null; }
+            finishCloseCardModal();
+          }
+          return;
+        }
+        if (cardAnimTimer) { clearTimeout(cardAnimTimer); cardAnimTimer = null; }
+
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (instant === true || reduced || !cardModalCard) {
+          finishCloseCardModal();
+          return;
+        }
+
+        var targetCard = (activeSourceCard && activeSourceCard.isConnected) ? activeSourceCard : null;
+        if (!targetCard && activeSourceCardId) {
+          var cardsList = $$('#storeMain .card');
+          for (var i = 0; i < cardsList.length; i++) {
+            if (cardsList[i].dataset.id === activeSourceCardId) {
+              targetCard = cardsList[i];
+              break;
+            }
+          }
+        }
+
+        var scrollEl = cardModal.querySelector('.card-modal-scroll');
+        if (scrollEl) scrollEl.scrollTop = 0;
+
+        var toRect = cardModal.getBoundingClientRect();
+        var targetRect = targetCard ? targetCard.getBoundingClientRect() : null;
+        var canShrinkBack = !!(
+          targetCard &&
+          targetRect &&
+          targetRect.width > 0 &&
+          targetRect.height > 0 &&
+          toRect.width > 0 &&
+          toRect.height > 0 &&
+          targetRect.bottom > toRect.top - 100 &&
+          targetRect.top < toRect.bottom + 100
+        );
+
+        if (!canShrinkBack) {
+          finishCloseCardModal();
+          return;
+        }
+
+        targetCard.style.opacity = '0';
+        var s = targetRect.width / toRect.width;
+        var dx = targetRect.left - toRect.left;
+        var dy = targetRect.top - toRect.top;
+        var visibleH = targetRect.height / s;
+        var bottomClip = Math.max(0, toRect.height - visibleH);
+        var rad = Math.round((28 / s) * 10) / 10;
+        var endClip = 'inset(0px 0px ' + bottomClip + 'px 0px round ' + rad + 'px)';
+
+        if (!cardModalCard.style.clipPath) {
+          cardModalCard.style.transition = 'none';
+          cardModalCard.style.transform = 'translate3d(0px,0px,0px) scale(1)';
+          cardModalCard.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+          cardModalCard.style.webkitClipPath = 'inset(0px 0px 0px 0px round 0px)';
+          void cardModalCard.offsetWidth;
+        }
+
+        cardModal.classList.add('is-closing');
+        cardModalCard.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+        cardModalCard.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + s + ')';
+        cardModalCard.style.clipPath = endClip;
+        cardModalCard.style.webkitClipPath = endClip;
+
+        cardAnimTimer = setTimeout(function () {
+          cardAnimTimer = null;
+          finishCloseCardModal();
+        }, 350);
       }
       window.addEventListener('pikazoo-thumb-tick', function (e) {
         if (!cardModal || !cardModal.classList.contains('show')) return;
@@ -6392,7 +6622,7 @@
       cardModal.addEventListener('click', function (e) { if (e.target === cardModal) closeCardModal(); });
       if (cardModalSignup) {
         cardModalSignup.addEventListener('click', function () {
-          closeCardModal();
+          closeCardModal(true);
           if (typeof window.pikazooGoToSignin === 'function') window.pikazooGoToSignin();
         });
       }
@@ -7690,7 +7920,7 @@
           if (cat === 'tools' || k === 'html') {
             e.preventDefault();
             var cObj = findCardById(cardModalDl.dataset.cardId);
-            closeCardModal();
+            closeCardModal(true);
             if (cObj) openHtmlPlayer(cObj, false);
             return;
           }
@@ -9051,10 +9281,17 @@
           } catch (e) {}
         }
 
+        var canUseSwUrl = !!(navigator.serviceWorker && navigator.serviceWorker.controller && pageUrl.indexOf(location.origin) === 0);
+
         if (offlineOnly || navigator.onLine === false) {
           if (cachedHit) {
-            var cHtml = await cachedHit.text();
-            setHtmlPlayerBlob(cHtml, pageUrl);
+            if (canUseSwUrl) {
+              htmlPlayerFrame.src = pageUrl;
+              setTimeout(function () { try { htmlPlayerFrame.focus(); } catch (e) {} }, 60);
+            } else {
+              var cHtml = await cachedHit.text();
+              setHtmlPlayerBlob(cHtml, pageUrl);
+            }
           } else {
             closeHtmlPlayer();
             showToast('Ye file offline cache nahi hui');
@@ -9063,8 +9300,13 @@
         }
 
         if (cachedHit) {
-          var fastHtml = await cachedHit.text();
-          setHtmlPlayerBlob(fastHtml, pageUrl);
+          if (canUseSwUrl) {
+            htmlPlayerFrame.src = pageUrl;
+            setTimeout(function () { try { htmlPlayerFrame.focus(); } catch (e) {} }, 60);
+          } else {
+            var fastHtml = await cachedHit.text();
+            setHtmlPlayerBlob(fastHtml, pageUrl);
+          }
           saveCachedToolMeta(card, pageUrl);
           fetchHtmlForTool(pageUrl, rawUrl).then(function (fresh) {
             if (fresh && fresh.html && window.caches) {
@@ -9384,16 +9626,26 @@
         tryShowTopMembersToast();
       });
 
+      var tabScrollPos = {};
       function setTab(tab) {
         cancelGuestSpoof();
+        var prevActive = document.querySelector('.panel.active');
+        if (prevActive && homeScroll) {
+          tabScrollPos[prevActive.id] = homeScroll.scrollTop;
+        }
+        var nextId = tab.getAttribute('data-tab');
         tabs.forEach(function (t) {
           var on = (t === tab);
           t.classList.toggle('active', on);
           t.setAttribute('aria-selected', on ? 'true' : 'false');
         });
         panels.forEach(function (p) {
-          p.classList.toggle('active', p.id === tab.getAttribute('data-tab'));
+          p.classList.toggle('active', p.id === nextId);
         });
+        if (homeScroll) {
+          homeScroll.scrollTop = tabScrollPos[nextId] || 0;
+          homeScroll.dispatchEvent(new Event('pz-reset-scroll'));
+        }
         if (typeof window.pikazooSyncTabThumbs === 'function') {
           window.pikazooSyncTabThumbs();
         }
@@ -10015,29 +10267,6 @@
     .pz-off-scroll .card { cursor: pointer; }
   </style>
 
-  <div id="offlineGate" class="pz-offline-gate" role="region" aria-label="Offline Tools and Games" aria-hidden="true">
-    <div class="pz-off-top">
-      <div class="pz-off-notice-row">
-        <span class="pz-off-dot" aria-hidden="true"></span>
-        <p class="pz-off-notice-text">No internet connection, you can use offline Tools &amp; Games category</p>
-        <button id="offRetryBtn" class="pz-off-retry" type="button">Retry</button>
-      </div>
-      <div class="pz-off-head-title">Tools &amp; Games (Offline Cached)</div>
-    </div>
-    <div class="pz-off-scroll">
-      <div class="grid" id="offlineToolsGrid"></div>
-    </div>
-  </div>
-
-  <!-- FULL-SCREEN HTML TOOL/GAME PLAYER (Top-level in body so never blocked by hidden screens) -->
-  <div class="html-player" id="htmlPlayerModal" role="dialog" aria-modal="true" aria-labelledby="htmlPlayerTitle" aria-hidden="true">
-    <button class="html-player-close" id="htmlPlayerClose" type="button" aria-label="Exit full screen">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <span id="htmlPlayerTitle" hidden>Tool Player</span>
-    <iframe id="htmlPlayerFrame" src="about:blank" title="Tools & Games Player" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-  </div>
-
 <script>
 (function () {
   var scr = document.getElementById('screen-signin');
@@ -10424,7 +10653,11 @@
       return;
     }
     if (scrHome && scrHome.classList.contains('is-active')) {
-      var hasOverlay = (drawerEl && drawerEl.classList.contains('open')) || document.querySelector('.modal.show');
+      if (document.querySelector('#cardModal.show:not(.is-closing)')) {
+        setThemeColor('#E6F4F5');
+        return;
+      }
+      var hasOverlay = (drawerEl && drawerEl.classList.contains('open')) || document.querySelector('.modal.show:not(#cardModal)');
       setThemeColor(hasOverlay ? '#8A99A1' : '#DCEEF0');
       return;
     }
@@ -10538,6 +10771,10 @@
       offlineToolsGrid.innerHTML = '<div class="empty-state">No offline Tools &amp; Games cached locally yet.</div>';
     });
   }
+
+  window.addEventListener('pikazoo-builder-ready', function () {
+    if (isOfflineLocked) renderOfflineToolsGrid();
+  });
 
   function setOfflineMode(locked) {
     isOfflineLocked = !!locked;
@@ -10716,7 +10953,7 @@
   function topOpen() {
     for (var i = 0; i < targets.length; i++) {
       var el = document.getElementById(targets[i].id);
-      if (el && el.classList.contains(targets[i].cls)) return targets[i];
+      if (el && el.classList.contains(targets[i].cls) && !el.classList.contains('is-closing')) return targets[i];
     }
     return null;
   }
@@ -11045,9 +11282,21 @@
         }, 75);
       }
     }, { passive: false });
+
+    container.addEventListener('pz-reset-scroll', function () {
+      stopSpring();
+      rawPull = 0;
+      velocity = 0;
+      scrollVel = 0;
+      lastScrollTop = container.scrollTop;
+      lastScrollTime = performance.now();
+      edgeHitLockUntil = performance.now() + 260;
+      applyOffset(0);
+    });
   }
 
   attachPhysicsBounce(document.getElementById('homeScroll'));
+  attachPhysicsBounce(document.getElementById('drawer'));
   attachPhysicsBounce(document.querySelector('#offlineGate .pz-off-scroll'));
   attachPhysicsBounce(document.querySelector('#cardModal .card-modal-scroll'));
 })();
