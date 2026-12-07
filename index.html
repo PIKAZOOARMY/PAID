@@ -2158,7 +2158,9 @@
       background: #0B0B0D;
       display: none;
       width: 100vw;
-      height: 100dvh;
+      height: 100%;
+      pointer-events: auto;
+      touch-action: auto;
     }
     .html-player.show { display: block; }
     .html-player iframe {
@@ -2167,6 +2169,8 @@
       border: 0;
       display: block;
       background: #FFFFFF;
+      pointer-events: auto;
+      touch-action: auto;
     }
     .html-player-close {
       position: fixed;
@@ -3518,15 +3522,6 @@
         <input type="file" id="upPreviewFilesPicker" multiple hidden />
         <input type="file" id="upToolHtmlPicker" multiple hidden />
         <input type="file" id="upReplacePicker" hidden />
-
-        <!-- FULL-SCREEN HTML TOOL/GAME PLAYER -->
-        <div class="html-player" id="htmlPlayerModal" role="dialog" aria-modal="true" aria-labelledby="htmlPlayerTitle" aria-hidden="true">
-          <button class="html-player-close" id="htmlPlayerClose" type="button" aria-label="Exit full screen">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-          <span id="htmlPlayerTitle" hidden>Tool Player</span>
-          <iframe id="htmlPlayerFrame" src="about:blank" title="Tools & Games Player" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-        </div>
 
         <!-- IN-APP YOUTUBE PLAYER MODAL -->
         <div class="modal" id="ytModal" role="dialog" aria-modal="true" aria-labelledby="ytModalTitle" aria-hidden="true">
@@ -8996,6 +8991,7 @@
         var blob = new Blob([finalHtml], { type: 'text/html; charset=utf-8' });
         htmlPlayerBlob = URL.createObjectURL(blob);
         htmlPlayerFrame.src = htmlPlayerBlob;
+        setTimeout(function () { try { htmlPlayerFrame.focus(); } catch (e) {} }, 60);
       }
 
       async function fetchHtmlForTool(pageUrl, rawUrl) {
@@ -10033,6 +10029,15 @@
     </div>
   </div>
 
+  <!-- FULL-SCREEN HTML TOOL/GAME PLAYER (Top-level in body so never blocked by hidden screens) -->
+  <div class="html-player" id="htmlPlayerModal" role="dialog" aria-modal="true" aria-labelledby="htmlPlayerTitle" aria-hidden="true">
+    <button class="html-player-close" id="htmlPlayerClose" type="button" aria-label="Exit full screen">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span id="htmlPlayerTitle" hidden>Tool Player</span>
+    <iframe id="htmlPlayerFrame" src="about:blank" title="Tools & Games Player" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+
 <script>
 (function () {
   var scr = document.getElementById('screen-signin');
@@ -10478,6 +10483,7 @@
 
       var items = [];
       Object.keys(cachedUrls).forEach(function (u) {
+        if (!/\.html?(?:$|[?#])/i.test(u)) return;
         if (metaMap[u]) {
           items.push(metaMap[u]);
         } else if (u.indexOf('/Games/') !== -1 || u.indexOf('/Tools/') !== -1) {

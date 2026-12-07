@@ -1,7 +1,7 @@
 /* Pikazoo Premium - Service Worker
    IMPORTANT: Jab bhi index.html ya koi file update karo, neeche VERSION ka number badal do.
    Phir sab members ko "Update available" notification aa jayegi aur app khud refresh hogi. */
-const VERSION = 'v1.1.6';
+const VERSION = 'v1.1.7';
 
 const SHELL_CACHE = 'pz-shell-' + VERSION;
 const IMG_CACHE = 'pz-img-v2';      // images har update ke baad bhi save rehti hain
@@ -89,7 +89,13 @@ self.addEventListener('fetch', (e) => {
   // Video: SW touch nahi karta, page khud cache karta hai
   if (req.destination === 'video' || url.pathname.endsWith('.mp4') || req.headers.has('range')) return;
 
-  // Page open
+  // Tools & Games HTML + internal game assets: handle BEFORE navigate() so they never overwrite index.html
+  if (url.origin === self.location.origin && /\/(Games|Tools)\//i.test(url.pathname)) {
+    e.respondWith(staleWhileRevalidate(req, TOOLS_CACHE));
+    return;
+  }
+
+  // Page open (main Store index.html)
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     e.respondWith(navigate(req));
     return;
@@ -101,8 +107,14 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Google Fonts
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  // Google Fonts & common game CDN libraries
+  if (
+    url.hostname === 'fonts.googleapis.com' ||
+    url.hostname === 'fonts.gstatic.com' ||
+    url.hostname === 'cdn.jsdelivr.net' ||
+    url.hostname === 'unpkg.com' ||
+    url.hostname === 'cdnjs.cloudflare.com'
+  ) {
     e.respondWith(staleWhileRevalidate(req, LIB_CACHE));
     return;
   }
@@ -110,12 +122,6 @@ self.addEventListener('fetch', (e) => {
   // Images / thumbnails / icons: ek dafa download, phir cache se (data bachat)
   if (req.destination === 'image') {
     e.respondWith(cacheFirst(req, IMG_CACHE, MAX_IMAGES));
-    return;
-  }
-
-  // Tools & Games HTML files: separate persistent cache
-  if (url.origin === self.location.origin && /\/(Games|Tools)\/.+\.html?$/i.test(url.pathname)) {
-    e.respondWith(staleWhileRevalidate(req, TOOLS_CACHE));
     return;
   }
 
